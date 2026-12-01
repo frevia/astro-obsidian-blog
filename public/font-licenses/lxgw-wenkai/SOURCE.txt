@@ -1,0 +1,8 @@
+LXGW WenKai webfont 1.7.0
+Font: https://github.com/lxgw/LxgwWenKai
+Webfont distribution: https://github.com/chawyehsu/lxgw-wenkai-webfont
+Downloaded from https://registry.npmjs.org/lxgw-wenkai-webfont/-/lxgw-wenkai-webfont-1.7.0.tgz
+Only regular and bold proportional subsets are included. Original font and distribution licenses are retained in OFL.txt and LICENSE.
+Font version: v1.250. Copyright notices follow the upstream OFL.txt for that release:
+https://github.com/lxgw/LxgwWenKai/blob/v1.250/OFL.txt
+Public license copies are shipped under /font-licenses/lxgw-wenkai/.

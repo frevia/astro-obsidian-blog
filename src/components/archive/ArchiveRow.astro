@@ -36,12 +36,12 @@ const fullDateLabel = new Intl.DateTimeFormat(locale, {
     <time
       datetime={published.toISOString()}
       title={fullDateLabel}
-      class="archive-row-day text-sm font-semibold text-foreground/55 tabular-nums transition-colors group-hover:text-accent sm:text-base"
+      class="archive-row-day text-sm font-semibold text-foreground-muted tabular-nums transition-colors group-hover:text-accent-strong sm:text-base"
     >
       {dayLabel}
     </time>
     <span
-      class="archive-row-title min-w-0 truncate text-base text-foreground transition-colors group-hover:text-accent sm:text-[1.05rem]"
+      class="archive-row-title min-w-0 truncate text-base text-foreground transition-colors group-hover:text-accent-strong sm:text-[1.05rem]"
       title={title}
     >
       {title}
@@ -50,7 +50,7 @@ const fullDateLabel = new Intl.DateTimeFormat(locale, {
   <a
     href={withBase(`/posts/${tagSlug}/`)}
     data-astro-prefetch="tap"
-    class="archive-row-tag hidden max-w-40 truncate text-sm text-foreground/55 underline decoration-dashed underline-offset-4 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:block"
+    class="archive-row-tag hidden max-w-40 truncate text-sm text-foreground-muted underline decoration-dashed underline-offset-4 transition-colors hover:text-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:block"
     aria-label={`按标签浏览：${firstTag}`}
   >
     {firstTag}

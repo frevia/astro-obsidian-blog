@@ -1,4 +1,7 @@
 ---
+import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
+import IconX from "@/assets/icons/IconX.svg";
+
 interface Props {
   headings: { text: string; slug: string }[];
 }
@@ -7,22 +10,211 @@ const { headings } = Astro.props;
 
 {
   headings.length > 0 && (
-    <nav class="journal-chapter-nav" aria-label="日记章节">
-      <p class="journal-chapter-nav-label" aria-hidden="true">
-        章节
-      </p>
-      <ol>
-        {headings.map((heading, index) => (
-          <li>
-            <a href={`#${heading.slug}`}>
-              <span class="journal-chapter-number" aria-hidden="true">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span>{heading.text}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
+    <>
+      <nav class="journal-chapter-nav" aria-label="日记章节">
+        <p class="journal-chapter-nav-label" aria-hidden="true">
+          章节
+        </p>
+        <ol>
+          {headings.map((heading, index) => (
+            <li>
+              <a href={`#${heading.slug}`}>
+                <span class="journal-chapter-number" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span>{heading.text}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <details class="journal-chapter-mobile" data-edge="right">
+        <summary aria-label="章节目录">
+          <IconChevronLeft
+            class="journal-chapter-restore-icon"
+            aria-hidden="true"
+          />
+        </summary>
+        <nav aria-label="日记章节">
+          <div class="journal-chapter-panel-header">
+            <p>文章目录</p>
+            <button type="button" data-chapter-collapse aria-label="收起目录">
+              <IconX aria-hidden="true" />
+            </button>
+          </div>
+          <ol>
+            {headings.map((heading, index) => (
+              <li>
+                <a href={`#${heading.slug}`}>
+                  <span class="journal-chapter-number" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{heading.text}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </details>
+    </>
   )
 }
+
+<script>
+  type Bounds = Pick<DOMRect, "left" | "top" | "width" | "height">;
+  type Viewport = { width: number; height: number; headerBottom: number };
+
+  function getDockPosition(bounds: Bounds, viewport: Viewport) {
+    const edge =
+      bounds.left + bounds.width / 2 < viewport.width / 2 ? "left" : "right";
+    const minTop = viewport.headerBottom + 8;
+    // Leave room for the shared return-to-top control below the dock.
+    const maxTop = Math.max(minTop, viewport.height - bounds.height - 104);
+    return {
+      left: edge === "left" ? 0 : viewport.width - bounds.width,
+      top: Math.min(maxTop, Math.max(minTop, bounds.top)),
+      edge,
+    };
+  }
+
+  function viewport(): Viewport {
+    return {
+      width: window.innerWidth,
+      height: window.innerHeight,
+      headerBottom:
+        document.querySelector("#site-header")?.getBoundingClientRect()
+          .bottom ?? 0,
+    };
+  }
+
+  function place(menu: HTMLDetailsElement, left: number, top: number) {
+    menu.style.setProperty("--chapter-x", `${left}px`);
+    menu.style.setProperty("--chapter-y", `${top}px`);
+  }
+
+  function dock(menu: HTMLDetailsElement, bounds: Bounds) {
+    const view = viewport();
+    const position = getDockPosition(bounds, view);
+    place(menu, position.left, position.top);
+    menu.dataset.edge = position.edge;
+    const above = position.top - view.headerBottom - 16;
+    const below = view.height - position.top - bounds.height - 104;
+    menu.dataset.direction = above > below ? "up" : "down";
+    menu.style.setProperty(
+      "--chapter-panel-height",
+      `${Math.max(44, above, below)}px`
+    );
+  }
+
+  function dockMenus() {
+    if (window.innerWidth >= 768) return;
+    document
+      .querySelectorAll<HTMLDetailsElement>(".journal-chapter-mobile")
+      .forEach(menu => {
+        const bounds = menu.getBoundingClientRect();
+        dock(menu, {
+          top: bounds.top,
+          width: bounds.width,
+          height: bounds.height,
+          left:
+            menu.dataset.edge === "left" ? 0 : window.innerWidth - bounds.width,
+        });
+      });
+  }
+
+  let drag:
+    | {
+        pointerId: number;
+        x: number;
+        y: number;
+        bounds: Bounds;
+        menu: HTMLDetailsElement;
+        summary: HTMLElement;
+      }
+    | undefined;
+  let suppressClick: HTMLElement | undefined;
+
+  document.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0 || window.innerWidth >= 768)
+      return;
+    if (!(event.target instanceof Element)) return;
+    const summary = event.target.closest<HTMLElement>(
+      ".journal-chapter-mobile summary"
+    );
+    const menu = summary?.closest("details");
+    if (!summary || !(menu instanceof HTMLDetailsElement)) return;
+    suppressClick = undefined;
+    drag = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      bounds: menu.getBoundingClientRect(),
+      menu,
+      summary,
+    };
+    summary.setPointerCapture(event.pointerId);
+  });
+
+  document.addEventListener("pointermove", event => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!suppressClick && Math.hypot(dx, dy) < 6) return;
+    suppressClick = drag.summary;
+    drag.menu.open = false;
+    drag.menu.dataset.dragging = "true";
+    const view = viewport();
+    const minTop = view.headerBottom + 8;
+    const maxTop = Math.max(minTop, view.height - drag.bounds.height - 104);
+    place(
+      drag.menu,
+      Math.max(
+        0,
+        Math.min(view.width - drag.bounds.width, drag.bounds.left + dx)
+      ),
+      Math.max(minTop, Math.min(maxTop, drag.bounds.top + dy))
+    );
+    event.preventDefault();
+  });
+
+  function finishDrag(event: PointerEvent) {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const { menu, summary, pointerId } = drag;
+    drag = undefined;
+    delete menu.dataset.dragging;
+    if (suppressClick) dock(menu, menu.getBoundingClientRect());
+    if (summary.hasPointerCapture(pointerId))
+      summary.releasePointerCapture(pointerId);
+  }
+  document.addEventListener("pointerup", finishDrag);
+  document.addEventListener("pointercancel", finishDrag);
+  document.addEventListener("lostpointercapture", finishDrag);
+
+  document.addEventListener("click", event => {
+    if (!(event.target instanceof Element)) return;
+    if (event.detail > 0 && event.target.closest("summary") === suppressClick) {
+      event.preventDefault();
+      suppressClick = undefined;
+      return;
+    }
+    const collapse = event.target.closest("[data-chapter-collapse]");
+    const collapseMenu = collapse?.closest("details");
+    if (collapseMenu instanceof HTMLDetailsElement) {
+      collapseMenu.open = false;
+      const trigger = collapseMenu.querySelector("summary");
+      trigger?.focus();
+      return;
+    }
+    const link = event.target.closest('.journal-chapter-mobile a[href^="#"]');
+    const menu = link?.closest("details");
+    if (menu instanceof HTMLDetailsElement) menu.open = false;
+  });
+
+  document.addEventListener("astro:page-load", dockMenus);
+  document.addEventListener("astro:before-swap", () => {
+    drag = undefined;
+    suppressClick = undefined;
+  });
+  window.addEventListener("resize", dockMenus);
+  dockMenus();
+</script>

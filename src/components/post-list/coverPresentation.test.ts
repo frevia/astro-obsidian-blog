@@ -19,6 +19,9 @@ describe("editorial cover presentation", () => {
     expect(classifyCoverOrientation({ width: 1000, height: 900 })).toBe(
       "balanced"
     );
+    expect(classifyCoverOrientation({ width: 665, height: 751 })).toBe(
+      "balanced"
+    );
   });
 
   it("uses the safe fallback when dimensions are unavailable", () => {
@@ -29,10 +32,14 @@ describe("editorial cover presentation", () => {
 });
 
 // Featured cards must use the same orientation information as editorial cards.
-it("keeps featured portrait covers uncropped", () => {
+it("keeps featured portrait and near-square covers compact and uncropped", () => {
   const card = readFileSync("src/components/Card.astro", "utf-8");
   expect(card).toContain("const coverOrientation = !isStandard");
   expect(card).toContain('"w-36 self-center rounded-xl sm:w-44"');
-  expect(card).toContain('isEditorial || coverOrientation === "portrait"');
+  expect(card).toContain('"w-36 self-center rounded-xl sm:w-52"');
+  expect(card).toContain(
+    'coverOrientation === "portrait" || coverOrientation === "balanced"'
+  );
+  expect(card).toContain("isEditorial || isCompactCover");
   expect(card).not.toContain("relative z-10 block h-full w-full object-cover");
 });

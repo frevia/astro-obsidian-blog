@@ -79,7 +79,6 @@ export interface UIStrings {
     postsTagNavTitle: string;
     postsTagCount: string;
     postsTagFilterLabel: string;
-    postsMoreTags: string;
     tagPageTitle: string;
     tagPageTitleWithName: string;
     tagPageTitleCompact: string;
@@ -120,6 +119,8 @@ export interface UIStrings {
     submit: string;
     results: string;
     noResults: string;
+    error: string;
+    retry: string;
   };
   lightbox: {
     open: string;

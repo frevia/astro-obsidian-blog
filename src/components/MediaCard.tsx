@@ -115,7 +115,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
           <div className="mb-2 flex items-start justify-between gap-2 sm:mb-3">
             <div className="min-w-0 flex-1">
               <div className="mb-1.5">
-                <h3 className="mt-0 line-clamp-2 text-base leading-snug font-bold text-skin-accent sm:text-xl">
+                <h3 className="mt-0 line-clamp-2 text-base leading-snug font-bold text-accent-strong sm:text-xl">
                   {title}
                 </h3>
               </div>
@@ -198,7 +198,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
                       );
                     })}
                   </div>
-                  <span className="text-sm font-semibold text-skin-accent">
+                  <span className="text-sm font-semibold text-accent-strong">
                     {mediaRating.toFixed(1)}
                   </span>
                 </div>
@@ -212,7 +212,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
               genres.split(/[,，]/).map((genre, index) => (
                 <span
                   key={index}
-                  className="app-chip border-accent/20 bg-accent/10 font-medium text-accent transition-colors hover:bg-accent/15 sm:px-2.5 sm:py-1 sm:text-xs"
+                  className="app-chip border-accent/20 bg-accent/10 font-medium text-accent-strong transition-colors hover:bg-accent/15 sm:px-2.5 sm:py-1 sm:text-xs"
                 >
                   {genre.trim()}
                 </span>

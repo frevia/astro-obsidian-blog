@@ -79,13 +79,13 @@ const yearGroups = Object.entries(
                 <span class="text-2xl font-bold text-foreground/90">
                   {year}
                 </span>
-                <span class="rounded-full bg-accent/10 px-2.5 py-1 text-sm font-medium text-accent">
+                <span class="rounded-full bg-accent/10 px-2.5 py-1 text-sm font-medium text-accent-strong">
                   {tplStr(t.pages.archivesPostCount, {
                     count: yearGroup.length,
                   })}
                 </span>
               </span>
-              <span class="archive-year-sort text-sm text-foreground/40">
+              <span class="archive-year-sort text-sm text-foreground-muted">
                 {t.pages.archivesSortByPublished}
               </span>
             </summary>
@@ -105,7 +105,7 @@ const yearGroups = Object.entries(
                   <div class="mt-2 mb-1 min-w-32 sm:mt-6 sm:mb-0">
                     <div class="archive-month-label inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-foreground/85 sm:text-base">
                       <span>{months[Number(month) - 1]}</span>
-                      <span class="text-foreground/45 sm:hidden">
+                      <span class="text-foreground-muted sm:hidden">
                         {tplStr(t.pages.archivesPostCount, {
                           count: monthGroup.length,
                         })}

@@ -299,12 +299,12 @@ export default function TwikooThread({
       }
     >
       <div className="notes-comment-toolbar">
-        <span className="text-sm text-skin-base/60">
+        <span className="text-sm text-foreground-muted">
           {collapsedWhenEmpty ? timestamp : null}
         </span>
         <button
           type="button"
-          className="flex min-h-7 items-center gap-1 text-sm text-foreground/60 hover:text-accent focus-visible:outline-2 focus-visible:outline-accent pointer-coarse:min-h-11"
+          className="flex min-h-7 items-center gap-1 text-sm text-foreground-muted hover:text-accent-strong focus-visible:outline-2 focus-visible:outline-accent pointer-coarse:min-h-11"
           onClick={toggle}
           aria-label={expanded ? "收起评论" : "展开评论"}
           aria-expanded={expanded}
@@ -343,19 +343,19 @@ export default function TwikooThread({
         )}
         {activated && status === "loading" && (
           <p
-            className="py-4 text-center text-sm text-foreground/60"
+            className="py-4 text-center text-sm text-foreground-muted"
             role="status"
           >
             正在加载评论…
           </p>
         )}
         {status === "error" && (
-          <p className="py-4 text-sm text-foreground/60" role="alert">
+          <p className="py-4 text-sm text-foreground-muted" role="alert">
             评论暂时无法加载，请稍后重新打开页面。
           </p>
         )}
         {locationMessage && (
-          <p role="status" className="py-3 text-sm text-foreground/60">
+          <p role="status" className="py-3 text-sm text-foreground-muted">
             {locationMessage}
           </p>
         )}

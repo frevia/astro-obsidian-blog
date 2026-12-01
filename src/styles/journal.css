@@ -43,7 +43,7 @@
     letter-spacing: 0.08em;
   }
 
-  .journal-page .journal-chapter-nav ol {
+  .journal-page :is(.journal-chapter-nav, .journal-chapter-mobile) ol {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.25rem 1rem;
@@ -52,11 +52,11 @@
     list-style: none;
   }
 
-  .journal-page .journal-chapter-nav li {
+  .journal-page :is(.journal-chapter-nav, .journal-chapter-mobile) li {
     min-width: 0;
   }
 
-  .journal-page .journal-chapter-nav a {
+  .journal-page :is(.journal-chapter-nav, .journal-chapter-mobile) a {
     display: grid;
     grid-template-columns: 1.25rem minmax(0, 1fr);
     align-items: baseline;
@@ -75,13 +75,15 @@
     font-size: 0.75rem;
   }
 
-  .journal-page .journal-chapter-nav a:hover {
-    color: var(--accent);
+  .journal-page :is(.journal-chapter-nav, .journal-chapter-mobile) a:hover {
+    color: var(--accent-strong);
     text-decoration: underline;
     text-underline-offset: 0.25em;
   }
 
-  .journal-page .journal-chapter-nav a:focus-visible {
+  .journal-page
+    :is(.journal-chapter-nav, .journal-chapter-mobile)
+    a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
     border-radius: 2px;
@@ -96,6 +98,192 @@
   @media (max-width: 359px) {
     .journal-page .journal-chapter-nav ol {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .journal-chapter-mobile {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .journal-page .journal-chapter-nav {
+      display: none;
+    }
+
+    .journal-page .journal-chapter-mobile {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 3.5rem;
+      translate: var(--chapter-x, calc(100vw - 3.5rem))
+        var(
+          --chapter-y,
+          calc(100dvh - 9.25rem - env(safe-area-inset-bottom, 0px))
+        );
+      transition: translate 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 50;
+      font-family: var(--font-sans);
+    }
+
+    .journal-chapter-mobile summary {
+      position: relative;
+      display: block;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-left: auto;
+      border: 0;
+      background: transparent;
+      color: var(--foreground);
+      list-style: none;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .journal-chapter-mobile summary::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      right: 0;
+      width: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control) 0 0 var(--radius-control);
+      background: var(--surface);
+    }
+
+    .journal-chapter-mobile .journal-chapter-restore-icon {
+      display: block;
+      position: absolute;
+      top: 50%;
+      right: 0.25rem;
+      width: 1rem;
+      height: 1rem;
+      transform: translateY(-50%);
+    }
+
+    .journal-chapter-mobile[data-edge="left"] summary {
+      margin-left: 0;
+    }
+
+    .journal-chapter-mobile[data-edge="left"] summary::before {
+      right: auto;
+      left: 0;
+      border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    }
+
+    .journal-chapter-mobile[data-edge="left"] .journal-chapter-restore-icon {
+      right: auto;
+      left: 0.25rem;
+      rotate: 180deg;
+    }
+
+    .journal-chapter-mobile[data-dragging] {
+      transition: none;
+    }
+
+    .journal-chapter-mobile[data-dragging] summary {
+      cursor: grabbing;
+    }
+
+    .journal-chapter-mobile summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .journal-chapter-mobile nav {
+      position: absolute;
+      right: 0.5rem;
+      bottom: calc(100% + 0.5rem);
+      width: min(17rem, calc(100vw - 2rem));
+      overflow: hidden;
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+    }
+
+    .journal-chapter-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--line-soft);
+      padding: 0.25rem 0.25rem 0.25rem 1rem;
+    }
+
+    .journal-chapter-panel-header p {
+      margin: 0;
+      color: var(--foreground-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .journal-chapter-mobile[data-edge="left"] nav {
+      right: auto;
+      left: 0.5rem;
+    }
+
+    .journal-chapter-mobile[data-direction="down"] nav {
+      top: calc(100% + 0.5rem);
+      bottom: auto;
+    }
+
+    .journal-page .journal-chapter-mobile ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.125rem;
+      max-height: min(
+        18rem,
+        calc(
+          var(
+              --chapter-panel-height,
+              calc(100dvh - var(--site-header-height, 4rem) - 11rem)
+            ) -
+            3.5rem
+        )
+      );
+      overflow-y: auto;
+      padding: 0.375rem;
+    }
+
+    .journal-page .journal-chapter-mobile a {
+      align-items: center;
+      gap: 0.5rem;
+      border-radius: var(--radius-control);
+      padding: 0.5rem 0.625rem;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .journal-page .journal-chapter-mobile a:is(:hover, :focus-visible) {
+      background: var(--interactive-hover);
+      text-decoration: none;
+      outline-offset: -2px;
+    }
+
+    .journal-chapter-mobile [data-chapter-collapse] {
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: var(--radius-control);
+      background: transparent;
+      color: var(--foreground-muted);
+      cursor: pointer;
+    }
+
+    .journal-chapter-mobile [data-chapter-collapse] svg {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    .journal-chapter-mobile [data-chapter-collapse]:is(:hover, :focus-visible) {
+      background: var(--surface-muted);
+      color: var(--foreground);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .journal-page .journal-chapter-mobile {
+      transition: none;
     }
   }
 
@@ -135,7 +323,7 @@
     align-items: center;
     gap: 0.625rem;
     margin: 0 0 0.25rem;
-    padding-block: 0.625rem 0.25rem;
+    padding-block: 0.5rem;
     background: var(--background);
     color: var(--foreground-muted);
     font-family: var(--font-sans);
@@ -640,6 +828,21 @@
   scroll-margin-top: calc(var(--site-header-height, 4rem) + 4rem);
 }
 
+@media (max-width: 767px) {
+  .journal-page
+    #article
+    :is(.journal-chapter, .journal-timeline-chapter)
+    > h2[id] {
+    scroll-margin-top: calc(var(--site-header-height, 4rem) + 4rem);
+  }
+
+  .journal-page .journal-timeline-date {
+    position: relative;
+    top: auto;
+    min-height: 2.75rem;
+  }
+}
+
 .journal-page .journal-photos figcaption {
   font-size: 0.875rem;
 }
@@ -746,7 +949,7 @@
   content: "";
   position: absolute;
   inset-inline-start: -1.5rem;
-  top: 1rem;
+  top: 50%;
   width: 0.5625rem;
   height: 0.5625rem;
   border: 1px solid var(--foreground-muted);
@@ -756,7 +959,7 @@
     var(--foreground-muted) 22%,
     var(--background)
   );
-  transform: rotate(-45deg);
+  transform: translateY(-50%) rotate(-45deg);
 }
 
 .journal-page .journal-timeline-date time {
@@ -773,7 +976,7 @@
   flex-wrap: nowrap;
   gap: 0.45rem;
   max-width: 100%;
-  padding: 0.2rem 1rem 0.2rem 0.65rem;
+  padding: 0.2rem 1rem 0.2rem 0;
   color: var(--foreground);
   white-space: nowrap;
 }
@@ -874,36 +1077,4 @@ body:has(.journal-page) .year-progress[data-content-themed] {
 body:has(.journal-page) .year-progress-bar,
 body:has(.journal-page) .year-progress-bar::after {
   box-shadow: none;
-}
-
-/* Dock the mobile utility in the date strip, outside photo and EXIF targets. */
-@media (max-width: 767px) {
-  .journal-page .journal-timeline-date {
-    min-height: 2.75rem;
-    padding-inline-end: 3rem;
-  }
-
-  body:has(.journal-page) #btt-btn-container {
-    top: var(--site-header-height, 4rem);
-    bottom: auto;
-    z-index: 30;
-    translate: none;
-    transform: none;
-  }
-
-  body:has(.journal-page) #btt-btn-container.opacity-0 {
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  body:has(.journal-page) [data-button="back-to-top"] {
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 0.25rem;
-    box-shadow: none;
-  }
-
-  body:has(.journal-page) #progress-indicator {
-    display: none;
-  }
 }

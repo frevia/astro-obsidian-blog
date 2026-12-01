@@ -408,9 +408,9 @@ html[data-theme="dark"] .footprint-amap {
   padding-inline: 4px;
   border: 2px solid var(--surface);
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-strong);
   color: var(--background);
-  font: 600 11px/17px sans-serif;
+  font: 600 12px/17px sans-serif;
   text-align: center;
 }
 @media (max-width: 639px) {

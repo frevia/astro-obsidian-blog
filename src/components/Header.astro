@@ -75,7 +75,7 @@ const headerLabels = {
   <a
     id="skip-to-content"
     href="#main-content"
-    class="absolute start-4 -top-[100vh] z-50 rounded-md border border-border/70 bg-surface px-3 py-2 text-sm font-medium text-accent shadow-sm transition-all focus:top-3"
+    class="absolute start-4 -top-[100vh] z-50 rounded-md border border-border/70 bg-surface px-3 py-2 text-sm font-medium text-foreground shadow-sm transition-all focus:top-3"
   >
     {headerLabels.skipToContent}
   </a>
@@ -91,16 +91,16 @@ const headerLabels = {
       <a
         href={withBase("/")}
         data-astro-prefetch="hover"
-        class="mr-3 py-1 text-xl leading-8 font-semibold whitespace-nowrap lg:my-auto lg:flex-shrink-0 lg:text-lg lg:leading-none"
+        class="mr-3 min-w-0 py-1 text-xl leading-8 font-semibold whitespace-nowrap lg:my-auto lg:flex-shrink-0 lg:text-lg lg:leading-none"
       >
-        <div class="flex items-center">
+        <div class="flex min-w-0 items-center">
           <img
             src={withBase("/header-logo.png")}
             alt=""
             aria-hidden="true"
-            class="h-10 w-16 object-contain lg:h-8 lg:w-10"
+            class="h-8 w-10 shrink-0 object-contain sm:h-10 sm:w-16 lg:h-8 lg:w-10"
           />
-          <span class="ml-2">{SITE.title}</span>
+          <span class="ml-2 truncate">{SITE.title}</span>
         </div>
       </a>
 
@@ -252,19 +252,39 @@ const headerLabels = {
         }
       </div>
 
-      <!-- 移动端菜单按钮 -->
-      <button
-        id="menu-btn"
-        class="focus-outline min-h-11 rounded-md border border-transparent p-2 hover:border-border/70 lg:hidden"
-        aria-label={headerLabels.openMenu}
-        aria-expanded="false"
-        aria-controls="menu-items"
-        data-open-label={headerLabels.openMenu}
-        data-close-label={headerLabels.closeMenu}
-      >
-        <IconX id="close-icon" class="hidden" />
-        <IconMenuDeep id="menu-icon" />
-      </button>
+      <div class="flex shrink-0 items-center gap-1 lg:hidden">
+        {
+          SITE.search === "pagefind" && (
+            <LinkButton
+              id="header-search-trigger-mobile"
+              astroPrefetch="hover"
+              href={withBase("/search")}
+              class:list={[
+                "focus-outline flex min-h-11 min-w-11 items-center justify-center rounded-md border border-transparent p-2 hover:border-border/70",
+                {
+                  "active-nav [&>svg]:stroke-accent": isActive("/search"),
+                },
+              ]}
+              ariaLabel={headerLabels.search}
+              title={headerLabels.searchTooltip}
+            >
+              <IconSearch class="h-5 w-5" />
+            </LinkButton>
+          )
+        }
+        <button
+          id="menu-btn"
+          class="focus-outline min-h-11 min-w-11 rounded-md border border-transparent p-2 hover:border-border/70"
+          aria-label={headerLabels.openMenu}
+          aria-expanded="false"
+          aria-controls="menu-items"
+          data-open-label={headerLabels.openMenu}
+          data-close-label={headerLabels.closeMenu}
+        >
+          <IconX id="close-icon" class="hidden" />
+          <IconMenuDeep id="menu-icon" />
+        </button>
+      </div>
     </div>
 
     <!-- 移动端导航菜单 -->
@@ -333,31 +353,7 @@ const headerLabels = {
           ))
         }
         <li class="mt-2 border-t border-border/70 pt-2">
-          <div
-            class:list={[
-              "grid items-center gap-2",
-              SITE.search === "pagefind" ? "grid-cols-3" : "grid-cols-2",
-            ]}
-          >
-            {
-              SITE.search === "pagefind" && (
-                <LinkButton
-                  id="header-search-trigger-mobile"
-                  astroPrefetch="hover"
-                  href={withBase("/search")}
-                  class:list={[
-                    "focus-outline flex min-h-11 items-center justify-center rounded-md border border-transparent p-3 hover:border-border/70",
-                    {
-                      "active-nav [&>svg]:stroke-accent": isActive("/search"),
-                    },
-                  ]}
-                  ariaLabel={headerLabels.search}
-                  title={headerLabels.searchTooltip}
-                >
-                  <IconSearch class="w-6" />
-                </LinkButton>
-              )
-            }
+          <div class="grid grid-cols-2 items-center gap-2">
             <a
               href={withBase("/rss.xml")}
               target="_blank"

@@ -25,7 +25,7 @@ const DiaryLoadState: React.FC<DiaryLoadStateProps> = ({
             <div className="mx-auto h-4 w-1/4 rounded bg-skin-muted"></div>
             <div className="mx-auto h-3 w-1/6 rounded bg-skin-muted"></div>
           </div>
-          <p className="mt-2 text-skin-base opacity-60">加载中...</p>
+          <p className="mt-2 text-foreground-muted">加载中...</p>
           <div className="sr-only">正在为您加载更多 Notes 内容，请稍候</div>
         </div>
       </article>
@@ -37,10 +37,10 @@ const DiaryLoadState: React.FC<DiaryLoadStateProps> = ({
       <article role="article" className="no-more empty-state-card py-6">
         <div role="status" aria-live="polite">
           <div className="mb-2 text-2xl opacity-40">✨</div>
-          <p className="text-skin-base opacity-70">
+          <p className="text-foreground-muted">
             已显示全部 {displayedCount} 条 Notes 记录
           </p>
-          <p className="mt-1 text-sm opacity-50">没有更多内容了</p>
+          <p className="mt-1 text-sm text-foreground-muted">没有更多内容了</p>
           <div className="sr-only">
             已显示全部 {displayedCount} 条 Notes 记录
           </div>
@@ -54,7 +54,7 @@ const DiaryLoadState: React.FC<DiaryLoadStateProps> = ({
       <article role="article" className="py-6 text-center">
         <button
           onClick={onLoadMore}
-          className="rounded-lg bg-skin-accent px-6 py-3 text-skin-inverted transition-colors hover:bg-skin-accent/90 focus:ring-skin-accent focus:ring-offset-skin-fill focus:outline-none"
+          className="rounded-lg bg-accent-strong px-6 py-3 text-background transition-colors hover:bg-accent-strong/90 focus:ring-skin-accent focus:ring-offset-skin-fill focus:outline-none"
           aria-describedby="load-more-description"
         >
           加载更多 Notes

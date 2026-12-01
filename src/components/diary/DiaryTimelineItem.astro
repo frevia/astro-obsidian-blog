@@ -98,14 +98,7 @@ const mediaSpacing = relatedPostLink ? "mb-1" : "mb-2";
 
       <div class="min-w-0 flex-1">
         <div class="text-skin-base">
-          {
-            text && (
-              <div
-                class="text-base leading-relaxed whitespace-pre-wrap"
-                set:html={text}
-              />
-            )
-          }
+          {text && <div class="text-base leading-relaxed" set:html={text} />}
 
           {
             diaryImages && diaryImages.length > 0 && (
@@ -176,10 +169,7 @@ const mediaSpacing = relatedPostLink ? "mb-1" : "mb-2";
 
           {
             postText && (
-              <div
-                class="mb-2 text-base leading-relaxed whitespace-pre-wrap"
-                set:html={postText}
-              />
+              <div class="mb-2 text-base leading-relaxed" set:html={postText} />
             )
           }
 

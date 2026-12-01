@@ -392,8 +392,8 @@ const hasTwikooEnv =
 
   .feeds-card-source {
     overflow: hidden;
-    color: var(--accent);
-    font-size: 0.76rem;
+    color: var(--accent-strong);
+    font-size: 0.8125rem;
     font-weight: 750;
     letter-spacing: 0.04em;
     text-overflow: ellipsis;
@@ -402,8 +402,8 @@ const hasTwikooEnv =
 
   .feeds-card-date {
     flex: none;
-    color: var(--foreground-subtle);
-    font-size: 0.7rem;
+    color: var(--foreground-muted);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -425,9 +425,9 @@ const hasTwikooEnv =
     align-self: center;
     border-radius: 999px;
     padding: 0.08rem 0.3rem;
-    color: color-mix(in oklab, var(--foreground) 68%, transparent);
+    color: var(--foreground-muted);
     background: var(--accent-softer);
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     font-weight: 700;
     line-height: 1.35;
     letter-spacing: 0.04em;
@@ -435,7 +435,7 @@ const hasTwikooEnv =
 
   .feeds-card-title:hover,
   .feeds-card-title:focus-visible {
-    color: var(--accent);
+    color: var(--accent-strong);
   }
 
   .feeds-card-source:hover,
@@ -445,8 +445,8 @@ const hasTwikooEnv =
 
   .feeds-card-domain {
     overflow: hidden;
-    color: var(--foreground-subtle);
-    font-size: 0.7rem;
+    color: var(--foreground-muted);
+    font-size: 0.75rem;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -592,7 +592,7 @@ const hasTwikooEnv =
   }
 
   .feeds-all-loaded {
-    color: var(--accent);
+    color: var(--foreground-muted);
   }
 
   .feeds-comments {

@@ -53,7 +53,9 @@ describe("editorial home and post list contracts", () => {
     expect(posts).toContain("pageSize: SITE.postPerPage");
     expect(posts).toContain("<EditorialYear");
     expect(posts).toContain("<Pagination {page} />");
-    expect(posts).toContain("const DEFAULT_VISIBLE_TAGS = 8;");
+    expect(posts).toContain("const DEFAULT_VISIBLE_TAGS = 4;");
+    expect(posts).toContain('href={withBase("/tags")}');
+    expect(posts).not.toContain("<details");
     expect(posts).not.toMatch(/client:(?:load|idle|visible|media|only)/);
   });
 
@@ -114,7 +116,7 @@ describe("editorial home and post list contracts", () => {
     expect(card.match(/fit="cover"/g)).toHaveLength(1);
     expect(card.match(/style="height: 100%;"/g)).toHaveLength(1);
     expect(card).toMatch(
-      /style=\{\s*isEditorial \|\| coverOrientation === "portrait"\s*\? undefined\s*: "height: 100%;"/
+      /style=\{\s*isEditorial \|\| isCompactCover\s*\? undefined\s*: "height: 100%;"/
     );
     expect(card).not.toContain("blur-md");
     expect(card).toContain("post-card-cover-frame");

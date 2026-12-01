@@ -12,7 +12,7 @@ import { SITE } from "@/config";
 import { getSiteYear } from "@/utils/calendarDate";
 import { slugifyStr } from "@/utils/slugify";
 import postFilter from "@/utils/postFilter";
-import { tplStr, useTranslations } from "@/i18n";
+import { useTranslations } from "@/i18n";
 
 // tag
 import { withBase } from "@/utils/withBase";
@@ -20,7 +20,7 @@ import getUniqueTags from "@/utils/getUniqueTags";
 
 const posts = await getCollection("blog");
 const tags = getUniqueTags(posts);
-const DEFAULT_VISIBLE_TAGS = 8;
+const DEFAULT_VISIBLE_TAGS = 4;
 const tagCountMap = posts
   .filter(postFilter)
   .flatMap(post => post.data.tags)
@@ -35,7 +35,6 @@ const sortedTags = [...tags].sort(
     a.tagName.localeCompare(b.tagName, "zh-CN")
 );
 const featuredTags = sortedTags.slice(0, DEFAULT_VISIBLE_TAGS);
-const remainingTags = sortedTags.slice(DEFAULT_VISIBLE_TAGS);
 
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = await getCollection("blog");
@@ -73,23 +72,16 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
             </li>
           ))
         }
+        {
+          tags.length > 0 && (
+            <li>
+              <a class="post-tag-index" href={withBase("/tags")}>
+                {t.pages.tagsCloudSystem} ({tags.length})
+              </a>
+            </li>
+          )
+        }
       </ul>
-      {
-        remainingTags.length > 0 && (
-          <details class="post-tag-more">
-            <summary>
-              {tplStr(t.pages.postsMoreTags, { count: remainingTags.length })}
-            </summary>
-            <ul class="post-tag-options">
-              {remainingTags.map(({ tag, tagName }) => (
-                <li>
-                  <a href={withBase(`/posts/${tag}/`)}>{tagName}</a>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )
-      }
     </nav>
 
     {years.map(year => <EditorialYear year={year} posts={postsByYear[year]} />)}
@@ -130,15 +122,12 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
   .post-tag-options a[aria-current] {
     font-weight: 600;
   }
-  .post-tag-more summary {
-    width: fit-content;
-    padding: 0.75rem;
-    color: var(--foreground-muted);
-    font-size: 0.875rem;
-    cursor: pointer;
+  .post-tag-options .post-tag-index {
+    color: var(--accent-strong);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
-  .post-tag-options a:focus-visible,
-  .post-tag-more summary:focus-visible {
+  .post-tag-options a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }

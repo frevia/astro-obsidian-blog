@@ -128,7 +128,7 @@ const cardUrl = getCardUrl();
         <div class="min-w-0 flex-1">
           <div class="mb-1.5">
             <h3
-              class="mt-0 line-clamp-2 text-base leading-snug font-bold text-skin-accent sm:text-xl"
+              class="mt-0 line-clamp-2 text-base leading-snug font-bold text-accent-strong sm:text-xl"
             >
               {title}
             </h3>
@@ -207,7 +207,7 @@ const cardUrl = getCardUrl();
                     );
                   })}
                 </div>
-                <span class="text-sm font-semibold text-skin-accent">
+                <span class="text-sm font-semibold text-accent-strong">
                   {mediaRating.toFixed(1)}
                 </span>
               </div>
@@ -222,7 +222,7 @@ const cardUrl = getCardUrl();
             genres
               .split(/[,，]/)
               .map(genre => (
-                <span class="app-chip border-accent/20 bg-accent/10 font-medium text-accent transition-colors hover:bg-accent/15 sm:px-2.5 sm:py-1 sm:text-xs">
+                <span class="app-chip border-accent/20 bg-accent/10 font-medium text-accent-strong transition-colors hover:bg-accent/15 sm:px-2.5 sm:py-1 sm:text-xs">
                   {genre.trim()}
                 </span>
               ))

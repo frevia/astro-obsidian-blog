@@ -48,23 +48,23 @@ export default function RecentComments({
           type="button"
           disabled={status === "loading"}
           onClick={() => setVersion(v => v + 1)}
-          className="min-h-11 text-sm text-foreground/60 hover:text-accent disabled:opacity-50"
+          className="min-h-11 text-sm text-foreground-muted hover:text-accent-strong disabled:opacity-50"
         >
           刷新
         </button>
       </div>
       {status === "loading" && (
-        <p role="status" className="py-12 text-center text-foreground/60">
+        <p role="status" className="py-12 text-center text-foreground-muted">
           正在加载留言…
         </p>
       )}
       {status === "error" && (
-        <p role="alert" className="py-12 text-center text-foreground/60">
+        <p role="alert" className="py-12 text-center text-foreground-muted">
           留言暂时无法加载，请点击刷新重试。
         </p>
       )}
       {status === "ready" && comments.length === 0 && (
-        <p className="py-12 text-center text-foreground/60">还没有留言。</p>
+        <p className="py-12 text-center text-foreground-muted">还没有留言。</p>
       )}
       {status === "ready" && (
         <ul className="divide-y divide-border/60">
@@ -81,7 +81,7 @@ export default function RecentComments({
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span className="font-medium">{comment.nick || "访客"}</span>
                   <time
-                    className="text-xs text-foreground/50"
+                    className="text-xs text-foreground-muted"
                     dateTime={
                       Number.isNaN(date.getTime())
                         ? undefined
@@ -96,7 +96,7 @@ export default function RecentComments({
                 <p className="mt-2 line-clamp-3 leading-7 break-words text-foreground/80">
                   {comment.commentText || "[图片或附件]"}
                 </p>
-                <p className="mt-3 text-sm text-foreground/50 group-hover:text-accent">
+                <p className="mt-3 text-sm text-foreground-muted group-hover:text-accent-strong">
                   {destination?.title ?? "原页面已不可用"}
                 </p>
               </>
@@ -123,7 +123,7 @@ export default function RecentComments({
         <button
           type="button"
           onClick={() => setLimit(n => n + 20)}
-          className="mx-auto mt-6 block min-h-11 text-sm text-accent"
+          className="mx-auto mt-6 block min-h-11 text-sm text-accent-strong"
         >
           查看更多
         </button>
@@ -131,7 +131,7 @@ export default function RecentComments({
       {status === "ready" &&
         comments.length >= 100 &&
         limit >= comments.length && (
-          <p className="mt-6 text-center text-sm text-foreground/50">
+          <p className="mt-6 text-center text-sm text-foreground-muted">
             仅展示最近 100 条留言
           </p>
         )}

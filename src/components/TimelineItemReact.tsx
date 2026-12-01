@@ -97,7 +97,7 @@ const TimelineItemReact: React.FC<TimelineItemProps> = ({
             <div className="text-skin-base">
               {text && (
                 <div
-                  className="text-base leading-relaxed whitespace-pre-wrap"
+                  className="text-base leading-relaxed"
                   dangerouslySetInnerHTML={{ __html: text }}
                 />
               )}
@@ -156,7 +156,7 @@ const TimelineItemReact: React.FC<TimelineItemProps> = ({
 
               {postText && (
                 <div
-                  className="mb-2 text-base leading-relaxed whitespace-pre-wrap"
+                  className="mb-2 text-base leading-relaxed"
                   dangerouslySetInnerHTML={{ __html: postText }}
                 />
               )}

@@ -93,6 +93,7 @@ class FakeElement extends FakeEventTarget {
 
 class FakeHTMLElement extends FakeElement {
   focusCalls = 0;
+  hidden = false;
 
   focus() {
     this.focusCalls += 1;
@@ -220,16 +221,22 @@ function createDialog(documentRoot: FakeDocument) {
   const dialog = new FakeHTMLDialogElement();
   const input = new FakeHTMLInputElement();
   const results = new FakeHTMLElement();
+  const error = new FakeHTMLElement();
+  const retry = new FakeHTMLElement();
   dialog.ownerDocument = documentRoot;
   input.ownerDocument = documentRoot;
   results.ownerDocument = documentRoot;
-  dialog.dataset.fallbackHref = "/base/search";
+  error.ownerDocument = documentRoot;
+  retry.ownerDocument = documentRoot;
+  error.hidden = true;
   dialog.dataset.noResults = "No results found";
   dialog.dataset.pagefindPath = "/base/pagefind/";
   dialog.queryResults.set("#global-search-input", input);
   dialog.queryResults.set("#global-search-results", results);
+  dialog.queryResults.set("#global-search-error", error);
+  dialog.queryResults.set("[data-search-retry]", retry);
   documentRoot.dialog = dialog;
-  return { dialog, input, results };
+  return { dialog, error, input, results, retry };
 }
 
 function createFixture(
@@ -241,7 +248,7 @@ function createFixture(
 ) {
   const runtimeWindow = new FakeWindow();
   const documentRoot = new FakeDocument(runtimeWindow);
-  const { dialog, input, results } = createDialog(documentRoot);
+  const { dialog, error, input, results, retry } = createDialog(documentRoot);
   const trigger = new FakeHTMLAnchorElement();
   trigger.id = "header-search-trigger";
   trigger.href = "/base/search";
@@ -256,9 +263,11 @@ function createFixture(
   return {
     dialog,
     documentRoot,
+    error,
     input,
     loadPagefind,
     results,
+    retry,
     runtimeWindow,
     trigger,
   };
@@ -369,7 +378,8 @@ describe("search dialog controller", () => {
     expect(fixture.trigger.focusCalls).toBe(1);
   });
 
-  it("uses /search only when the active Pagefind load fails", async () => {
+  it("keeps the dialog open with a recoverable error when Pagefind fails to load", async () => {
+    vi.useFakeTimers();
     const pending = deferred<PagefindInstance>();
     const fixture = createFixture(vi.fn(() => pending.promise));
     fixture.documentRoot.emit(
@@ -380,10 +390,88 @@ describe("search dialog controller", () => {
     pending.reject(new Error("bundle unavailable"));
     await flushPromises();
 
-    expect(fixture.dialog.open).toBe(false);
-    expect(fixture.runtimeWindow.location.assign).toHaveBeenCalledWith(
-      "/base/search"
+    expect(fixture.dialog.open).toBe(true);
+    expect(fixture.error.hidden).toBe(false);
+    expect(fixture.results.hidden).toBe(true);
+    expect(fixture.runtimeWindow.location.assign).not.toHaveBeenCalled();
+
+    const search = vi.fn();
+    fixture.loadPagefind.mockResolvedValueOnce({ search });
+    fixture.retry.emit("click");
+    await vi.advanceTimersByTimeAsync(120);
+
+    expect(fixture.loadPagefind).toHaveBeenCalledTimes(2);
+    expect(search).not.toHaveBeenCalled();
+    expect(fixture.error.hidden).toBe(true);
+    expect(fixture.results.hidden).toBe(false);
+  });
+
+  it("retries a failed query without losing the input or reporting no results", async () => {
+    vi.useFakeTimers();
+    const search = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("index unavailable"))
+      .mockResolvedValueOnce({
+        results: [
+          {
+            data: () =>
+              Promise.resolve({
+                url: "/kindle",
+                meta: { title: "Kindle" },
+              }),
+          },
+        ],
+      });
+    const fixture = createFixture(vi.fn().mockResolvedValue({ search }));
+    fixture.documentRoot.emit(
+      "click",
+      createEvent({ target: fixture.trigger })
     );
+    fixture.input.value = "Kindle";
+    fixture.input.emit("input");
+    await vi.advanceTimersByTimeAsync(120);
+
+    expect(fixture.error.hidden).toBe(false);
+    expect(fixture.results.hidden).toBe(true);
+    expect(fixture.results.children).toHaveLength(0);
+    expect(fixture.input.value).toBe("Kindle");
+
+    fixture.retry.emit("click");
+    await vi.advanceTimersByTimeAsync(120);
+
+    expect(search).toHaveBeenNthCalledWith(2, "Kindle");
+    expect(fixture.input.focusCalls).toBeGreaterThan(0);
+    expect(fixture.error.hidden).toBe(true);
+    expect(fixture.results.hidden).toBe(false);
+    expect(fixture.results.children[0]?.children[0]?.textContent).toBe(
+      "Kindle"
+    );
+  });
+
+  it("does not replace newer results with an older query's failure", async () => {
+    vi.useFakeTimers();
+    const oldSearch = deferred<{ results: [] }>();
+    const search = vi
+      .fn()
+      .mockReturnValueOnce(oldSearch.promise)
+      .mockResolvedValueOnce({ results: [] });
+    const fixture = createFixture(vi.fn().mockResolvedValue({ search }));
+    fixture.documentRoot.emit(
+      "click",
+      createEvent({ target: fixture.trigger })
+    );
+    fixture.input.value = "old";
+    fixture.input.emit("input");
+    await vi.advanceTimersByTimeAsync(120);
+    fixture.input.value = "new";
+    fixture.input.emit("input");
+    await vi.advanceTimersByTimeAsync(120);
+    oldSearch.reject(new Error("old request failed"));
+    await flushPromises();
+
+    expect(fixture.error.hidden).toBe(true);
+    expect(fixture.results.hidden).toBe(false);
+    expect(fixture.results.children[0]?.textContent).toBe("No results found");
   });
 
   it("closes without restoring focus when a native page swap starts", () => {

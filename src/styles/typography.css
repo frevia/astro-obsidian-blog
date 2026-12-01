@@ -159,11 +159,11 @@
     }
 
     table {
-      @apply overflow-hidden rounded-lg bg-surface;
+      @apply block max-w-full overflow-x-auto rounded-lg bg-surface;
 
       th,
       td {
-        @apply border border-border/80 p-2;
+        @apply min-w-24 border border-border/80 p-2;
       }
 
       th {
@@ -171,7 +171,7 @@
       }
 
       code {
-        @apply break-all sm:break-normal;
+        @apply break-normal whitespace-nowrap;
       }
     }
 

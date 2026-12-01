@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "../assets/fonts/lxgw-wenkai/lxgwwenkai-regular.css";
+@import "../assets/fonts/lxgw-wenkai/lxgwwenkai-bold.css";
 @import "@fontsource-variable/noto-sans-sc/wght.css";
 @import "@fontsource-variable/noto-serif-sc/wght.css";
 @import "./design-tokens.css";
@@ -13,6 +15,7 @@
 /* 色板见 design-tokens.css（worktree 冷色调）；此处仅 UX 分支扩展 token */
 
 :root {
+  --font-site: "LXGW WenKai";
   --font-noto-sans-sc: "Noto Sans SC Variable";
   --font-noto-serif-sc: "Noto Serif SC Variable";
 }
@@ -23,6 +26,7 @@
   --color-foreground-muted: var(--foreground-muted);
   --color-foreground-subtle: var(--foreground-subtle);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
@@ -47,9 +51,10 @@
   --color-skin-inverted: var(--background);
   --color-skin-border: var(--border);
   --font-family-sans:
-    var(--font-noto-sans-sc), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", sans-serif;
-  --font-family-serif: var(--font-noto-serif-sc), ui-serif, "Songti SC", serif;
+    var(--font-site), var(--font-noto-sans-sc), ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --font-family-serif:
+    var(--font-site), var(--font-noto-serif-sc), ui-serif, "Songti SC", serif;
   --font-sans: var(--font-family-sans);
   --font-serif: var(--font-family-serif);
 }
@@ -690,11 +695,11 @@ video {
 }
 .twikoo-root .twikoo .tk-nick,
 .twikoo-root .twikoo .tk-ruser {
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 .twikoo-root .twikoo .tk-time,
 .twikoo-root .twikoo .tk-extras {
-  color: var(--foreground-subtle);
+  color: var(--foreground-muted);
   font-size: 0.75rem;
 }
 /* Desktop uses two visual levels; deeper replies stay aligned. */
@@ -1248,6 +1253,20 @@ html[data-navigation-pending] #main-nav {
 .twikoo-root .twikoo .tk-action-count {
   font-size: 0.75rem;
   line-height: 1.5;
+}
+
+.twikoo-root .twikoo .tk-sort-item {
+  color: var(--foreground-muted);
+}
+
+.twikoo-root .twikoo .tk-sort-item.__active {
+  color: var(--accent-strong);
+}
+
+.twikoo-root .twikoo .tk-tag {
+  color: var(--foreground-muted);
+  background: var(--surface-muted);
+  font-size: 0.75rem;
 }
 
 /* A short writing area keeps quick replies proportional to the conversation. */

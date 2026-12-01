@@ -38,7 +38,13 @@ for (const entry of await getCollection("diary")) {
     id="main-content"
     class="page-main page-shell mx-auto w-full max-w-app px-4 pt-8 pb-12"
   >
-    <header class="page-intro"><h1 class="page-title">最近留言</h1></header>
+    <header class="page-intro">
+      <h1
+        class="page-title text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+      >
+        最近留言
+      </h1>
+    </header>
     {
       SITE.comments.enabled && (
         <RecentComments client:load {catalog} siteUrl={SITE.website} />

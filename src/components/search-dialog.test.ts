@@ -28,11 +28,8 @@ describe("global search dialog", () => {
     expect(scriptSource).toContain("dialog.showModal()");
   });
 
-  it("provides a native dialog and a normal search-page fallback", () => {
+  it("provides a native dialog with labelled results", () => {
     expect(componentSource).toContain('id="global-search-dialog"');
-    expect(componentSource).toContain(
-      'data-fallback-href={withBase("/search")}'
-    );
     expect(componentSource).toContain('id="global-search-input"');
     expect(componentSource).toContain('id="global-search-results"');
     expect(componentSource).toContain('aria-controls="global-search-results"');

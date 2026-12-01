@@ -77,6 +77,9 @@ function renderResults(
   if (!(container instanceof runtimeWindow.HTMLElement)) return;
 
   resetActiveResult?.();
+  const error = dialog.querySelector("#global-search-error");
+  if (error instanceof runtimeWindow.HTMLElement) error.hidden = true;
+  container.hidden = false;
 
   const ownerDocument = dialog.ownerDocument;
   if (results.length === 0) {
@@ -110,6 +113,26 @@ function renderResults(
       return link;
     })
   );
+}
+
+function renderSearchError(
+  dialog: HTMLDialogElement,
+  runtimeWindow: RuntimeWindow,
+  resetActiveResult?: () => void
+) {
+  const container = dialog.querySelector("#global-search-results");
+  const error = dialog.querySelector("#global-search-error");
+  if (
+    !(container instanceof runtimeWindow.HTMLElement) ||
+    !(error instanceof runtimeWindow.HTMLElement)
+  ) {
+    return;
+  }
+
+  resetActiveResult?.();
+  container.replaceChildren();
+  container.hidden = true;
+  error.hidden = false;
 }
 
 function getSearchResultOptions(
@@ -181,11 +204,11 @@ function bindSearchInput(
     input.removeAttribute("aria-activedescendant");
   };
 
-  input.addEventListener("input", () => {
+  const search = (retry = false) => {
     invalidate();
     const currentRequest = requestId;
     const query = input.value.trim();
-    if (!query) {
+    if (!query && !retry) {
       renderResults(dialog, [], runtimeWindow, resetActiveResult);
       return;
     }
@@ -196,7 +219,7 @@ function bindSearchInput(
         const pagefind = await loadPagefindBundle(
           getPagefindBundlePath(dialog)
         );
-        const response = await pagefind.search(query);
+        const response = query ? await pagefind.search(query) : { results: [] };
         const data = await Promise.all(
           response.results.slice(0, 8).map(result => result.data())
         );
@@ -215,10 +238,16 @@ function bindSearchInput(
           dialog.open &&
           dialog.isConnected
         ) {
-          renderResults(dialog, [], runtimeWindow, resetActiveResult);
+          renderSearchError(dialog, runtimeWindow, resetActiveResult);
         }
       }
     }, 120);
+  };
+
+  input.addEventListener("input", () => search());
+  dialog.querySelector("[data-search-retry]")?.addEventListener("click", () => {
+    input.focus();
+    search(true);
   });
 
   input.addEventListener("keydown", event => {
@@ -374,7 +403,7 @@ export function setupSearchDialog(
     state.restoreFocus = restoreTarget;
     documentRoot.documentElement.classList.add("search-dialog-open");
     bindDialogLifecycle(dialog);
-    bindSearchInput(dialog, runtimeWindow, loadPagefindBundle);
+    const binding = bindSearchInput(dialog, runtimeWindow, loadPagefindBundle);
     focusSearchInput(dialog, runtimeWindow);
 
     void loadPagefindBundle(getPagefindBundlePath(dialog)).catch(() => {
@@ -387,9 +416,7 @@ export function setupSearchDialog(
         return;
       }
 
-      const fallback = dialog.dataset.fallbackHref;
-      deactivate(dialog, !fallback);
-      if (fallback) runtimeWindow.location.assign(fallback);
+      renderSearchError(dialog, runtimeWindow, binding?.resetActiveResult);
     });
     return true;
   };
