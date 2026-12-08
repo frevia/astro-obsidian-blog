@@ -5,6 +5,7 @@ import EventDate from "@/components/article/EventDate.astro";
 export interface Props {
   title: string;
   category: string;
+  categoryInContext?: boolean;
   description: string;
   summary?: string;
   author?: string;
@@ -24,6 +25,7 @@ export interface Props {
 const {
   title,
   category,
+  categoryInContext = false,
   description,
   author,
   published,
@@ -48,7 +50,7 @@ const visibleTags = tags.filter(tag => tag.trim()).slice(0, 6);
   data-article-hero
 >
   <div class="article-hero-copy">
-    <p class="article-hero-category">{category}</p>
+    {!categoryInContext && <p class="article-hero-category">{category}</p>}
     <h1
       transition:name={titleTransitionName}
       class="article-hero-title"
@@ -58,6 +60,7 @@ const visibleTags = tags.filter(tag => tag.trim()).slice(0, 6);
     </h1>
     <p class="article-hero-summary">{excerpt}</p>
     <div class="article-hero-context">
+      {categoryInContext && <p class="article-hero-category">{category}</p>}
       <EventDate {eventDate} {eventEndDate} />
       <slot name="places" />
     </div>

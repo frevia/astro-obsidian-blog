@@ -847,7 +847,44 @@
   font-size: 0.875rem;
 }
 
+.article-page.journal-page .article-hero-copy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
+}
+
+.article-page.journal-page :is(.article-hero-title, .article-hero-summary) {
+  flex-basis: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.article-page.journal-page .article-hero-summary {
+  margin: 0 0 0.375rem;
+  text-wrap: pretty;
+}
+
+.article-page.journal-page :is(.article-hero-context, .article-hero-meta) {
+  margin-top: 0;
+}
+
+.article-page.journal-page .article-hero-context .article-hero-category {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+}
+
+html[data-theme="dark"] .article-page.journal-page .article-hero-meta {
+  flex-basis: 100%;
+}
+
 @media (max-width: 640px) {
+  .article-page.journal-page .article-hero-summary {
+    text-wrap: balance;
+  }
+
   body:has(.journal-page) #back-button {
     margin-top: 0.75rem;
     margin-bottom: 0;
