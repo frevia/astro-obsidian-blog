@@ -17,6 +17,18 @@ describe("editorial home and post list contracts", () => {
     expect(index).not.toContain("<DiaryTimeline");
   });
 
+  it("excludes travel and footprint posts from the recent article selection", () => {
+    const index = source("pages/index.astro");
+    const selection =
+      index.match(
+        /const featuredPost = getSortedPosts\(blogPosts\)\.find\(([\s\S]*?)\n\);/
+      )?.[1] ?? "";
+
+    expect(selection).toContain('!post.data.tags.includes("旅行")');
+    expect(selection).toContain("toPlaceRecords(post).length === 0");
+    expect(index).toContain("<HomeFootprint posts={blogPosts} />");
+  });
+
   it("moves the full Notes feed and pagination island to /notes", () => {
     const notes = source("pages/notes/index.astro");
 

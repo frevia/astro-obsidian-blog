@@ -9,6 +9,7 @@ import HomeFootprint from "@/components/home/HomeFootprint.astro";
 import HomeEditorial from "@/components/home/HomeEditorial.astro";
 import { buildFragmentPreviews } from "@/components/home/fragmentPreviews";
 import getSortedPosts from "@/utils/getSortedPosts";
+import { toPlaceRecords } from "@/utils/footprintPlaces";
 import { buildWikiCatalog, selectWikiHighlights } from "@/utils/wikiCatalog";
 import { getWikiTitle } from "@/utils/wikiPath";
 import { buildWikilinkGraph } from "@/utils/wikilinkGraph";
@@ -32,7 +33,9 @@ const initialEntries = sortedEntries.slice(0, 5);
 const initialParsedEntries = await Promise.all(
   initialEntries.map(entry => parseEntry(entry))
 );
-const featuredPost = getSortedPosts(blogPosts)[0];
+const featuredPost = getSortedPosts(blogPosts).find(
+  post => !post.data.tags.includes("旅行") && toPlaceRecords(post).length === 0
+);
 const fragmentPreviews = buildFragmentPreviews(initialParsedEntries, 3);
 const wikiGraphEntries = wikiEntries.map(entry => ({
   id: entry.id,
