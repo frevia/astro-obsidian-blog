@@ -1,13 +1,33 @@
-<header class="page-intro mb-5" aria-labelledby="notes-heading">
-  <h1
-    id="notes-heading"
-    class="page-title text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
-  >
-    Notes
-  </h1>
-  <p
-    class="page-desc mt-2 mb-3 text-sm leading-7 text-foreground/75 sm:text-base"
-  >
-    想到什么，就记一点。
-  </p>
+---
+interface Props {
+  id?: string;
+  description?: string;
+  descriptionClass?: string;
+  indexTitle?: boolean;
+}
+
+const {
+  id = "page-heading",
+  description,
+  descriptionClass,
+  indexTitle,
+} = Astro.props;
+---
+
+<header class="page-intro" aria-labelledby={id}>
+  <div class="page-intro-row">
+    <h1
+      id={id}
+      class="page-title"
+      data-pagefind-meta={indexTitle ? "title" : undefined}
+    >
+      <slot />
+    </h1>
+    <slot name="action" />
+  </div>
+  {
+    description && (
+      <p class:list={["page-desc", descriptionClass]}>{description}</p>
+    )
+  }
 </header>

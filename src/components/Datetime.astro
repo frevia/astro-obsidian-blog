@@ -7,7 +7,7 @@ import IconFavorite from "@/assets/icons/IconFavorite.svg";
 import { SITE } from "@/config";
 import { useTranslations } from "@/i18n";
 import { SITE_TIMEZONE } from "@/utils/calendarDate";
-import { publicationDay } from "@/utils/contentDates";
+import { formatEventPeriod, publicationDay } from "@/utils/contentDates";
 import "dayjs/locale/zh-cn";
 
 dayjs.extend(utc);
@@ -20,6 +20,7 @@ export interface Props {
   layout?: "inline" | "stack" | "meta";
   /** 使用 YYYY-MM-DD 短格式（列表底栏等窄空间） */
   compact?: boolean;
+  longMeta?: boolean;
   timezone: string | undefined;
   published: Date;
   created?: Date;
@@ -32,6 +33,7 @@ const {
   created,
   size = "sm",
   layout = "inline",
+  longMeta = false,
   class: className = "",
   timezone: postTimezone,
   showCreated = false,
@@ -57,6 +59,10 @@ const publishedDate = formatDate(published, postTimezone);
 const createdDate = created ? formatDate(created, postTimezone) : null;
 const publishedTitle = formatDateTitle(published, postTimezone);
 const createdTitle = created ? formatDateTitle(created, postTimezone) : null;
+const formatMetaDate = (date: string) =>
+  longMeta && dayjsLocale === "zh-cn"
+    ? formatEventPeriod({ start: date })
+    : date;
 
 // 智能判断是否显示收录时间
 const shouldShowCreated =
@@ -71,13 +77,15 @@ const shouldShowCreated =
   layout === "meta" ? (
     <div class:list={["datetime-meta", className]}>
       <span class="datetime-meta-part">
-        <span class="datetime-meta-label">{t.post.publishedMeta}</span>
+        <span class="datetime-meta-label">
+          {longMeta ? t.post.publishedAt : t.post.publishedMeta}
+        </span>
         <time
           class="datetime-meta-time"
           datetime={dayjs(published).toISOString()}
           title={`${t.post.originalPublishedAt}：${publishedTitle}`}
         >
-          {publishedDate}
+          {formatMetaDate(publishedDate)}
         </time>
       </span>
       {shouldShowCreated && (
@@ -97,7 +105,7 @@ const shouldShowCreated =
               datetime={dayjs(created!).toISOString()}
               title={`${t.post.collectedAt}：${createdTitle}`}
             >
-              {createdDate}
+              {formatMetaDate(createdDate)}
             </time>
           </span>
         </>

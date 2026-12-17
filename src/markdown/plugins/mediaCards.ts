@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { defineMdastPlugin } from "satteri";
+import { defineHastPlugin, defineMdastPlugin } from "satteri";
 import type {
   Blockquote,
   Code,
@@ -12,7 +12,7 @@ import type {
   Strong,
   Text,
 } from "mdast";
-import type { MdastPluginDefinition } from "satteri";
+import type { HastPluginDefinition, MdastPluginDefinition } from "satteri";
 
 import type { MediaCardData, MediaCardType } from "@/types/media";
 
@@ -551,3 +551,55 @@ export function createMediaCardPlugin({
 
 // Backwards-compatible page plugin export for callers outside processor.ts.
 export const mediaCardPlugin = createMediaCardPlugin({ output: "card" });
+
+// Let a short introduction open the review. Keep non-prose openings,
+// chapter boundaries, subsequent cards and the RSS source order intact.
+export const bookIntroPlugin: HastPluginDefinition = defineHastPlugin({
+  name: "book-introduction",
+  element: {
+    filter: ["article"],
+    visit(node, ctx) {
+      if (ctx.data.astro?.frontmatter?.pageLayout === "journal") return;
+      const parent = ctx.parent(node);
+      if (parent?.type !== "root" || ctx.data.bookIntroChecked) return;
+      ctx.data.bookIntroChecked = true;
+
+      // Sätteri visitor nodes are snapshots. Use siblings from the same root.
+      const children = [...parent.children];
+      const card = children[0];
+      if (
+        card?.type !== "element" ||
+        card.tagName !== "article" ||
+        card.properties["data-media-type"] !== "book"
+      )
+        return;
+      let count = 0;
+      for (let i = 1; i < children.length; i++) {
+        const block = children[i];
+        if (block.type === "text" && !block.value.trim()) continue;
+        if (
+          block.type !== "element" ||
+          block.tagName !== "p" ||
+          !block.children.some(
+            child => child.type === "text" && child.value.trim()
+          ) ||
+          !block.children.every(
+            child =>
+              child.type === "text" ||
+              (child.type === "element" &&
+                ["em", "strong", "code", "a"].includes(child.tagName))
+          )
+        )
+          return;
+        if (++count === 2) {
+          ctx.setProperty(parent, "children", [
+            ...children.slice(1, i + 1),
+            card,
+            ...children.slice(i + 1),
+          ]);
+          return;
+        }
+      }
+    },
+  },
+});

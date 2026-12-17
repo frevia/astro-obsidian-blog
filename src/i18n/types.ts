@@ -1,3 +1,5 @@
+import type { BlogSection } from "@/utils/blogSection";
+
 export interface UIStrings {
   nav: {
     home: string;
@@ -14,7 +16,6 @@ export interface UIStrings {
     mainLabel: string;
     mobileLabel: string;
     rssFeed: string;
-    more: string;
     mapFootprint: string;
     travelAlbum: string;
     recentComments: string;
@@ -32,6 +33,8 @@ export interface UIStrings {
     previousPost: string;
     nextPost: string;
     tocTitle: string;
+    journalContents: string;
+    articleContents: string;
     copyCode: string;
     copiedCode: string;
     wikilinksTitle: string;
@@ -78,7 +81,17 @@ export interface UIStrings {
     postsAllTitle: string;
     postsTagNavTitle: string;
     postsTagCount: string;
-    postsTagFilterLabel: string;
+    blogSections: Record<
+      | "label"
+      | "all"
+      | "empty"
+      | "screen"
+      | "audio"
+      | "tripDate"
+      | "travelMap"
+      | BlogSection,
+      string
+    >;
     tagPageTitle: string;
     tagPageTitleWithName: string;
     tagPageTitleCompact: string;
@@ -96,6 +109,7 @@ export interface UIStrings {
   };
   a11y: {
     skipToContent: string;
+    breadcrumbs: string;
     openMenu: string;
     closeMenu: string;
     toggleTheme: string;

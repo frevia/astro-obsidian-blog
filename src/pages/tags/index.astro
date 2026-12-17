@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import BlogSectionNav from "@/components/post-list/BlogSectionNav.astro";
 import Main from "@/layouts/Main.astro";
 import Layout from "@/layouts/Layout.astro";
 import Tag from "@/components/Tag.astro";
@@ -37,7 +38,8 @@ const popularTags = [...allTags]
 
 <Layout title={`${t.pages.tagsTitle} | ${SITE.title}`}>
   <Header />
-  <Main pageTitle={t.pages.tagsTitle} pageDesc={t.pages.tagsDesc}>
+  <Main pageTitle={t.pages.tagsTitle}>
+    <BlogSectionNav active="tags" />
     {
       allTags.length > 0 && (
         <>

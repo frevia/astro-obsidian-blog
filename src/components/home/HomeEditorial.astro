@@ -1,18 +1,31 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import Card from "@/components/Card.astro";
+import PostBrowseItem from "@/components/post-list/PostBrowseItem.astro";
+import { SITE } from "@/config";
+import { useTranslations } from "@/i18n";
+import {
+  BLOG_SECTIONS,
+  getBlogSection,
+  type BlogSection,
+} from "@/utils/blogSection";
 import { withBase } from "@/utils/withBase";
 import FragmentPreviewCard from "./FragmentPreviewCard.astro";
 import type { HomeFragmentPreview } from "./fragmentPreviews";
-import type { WikiCatalogItem } from "@/utils/wikiCatalog";
 
 interface Props {
   featuredPost?: CollectionEntry<"blog">;
+  highlightedPosts: { post: CollectionEntry<"blog">; section: BlogSection }[];
+  recentPosts: CollectionEntry<"blog">[];
   fragments?: HomeFragmentPreview[];
-  wikiHighlights?: WikiCatalogItem[];
 }
 
-const { featuredPost, fragments = [], wikiHighlights = [] } = Astro.props;
+const {
+  featuredPost,
+  highlightedPosts,
+  recentPosts,
+  fragments = [],
+} = Astro.props;
+const sectionLabels = useTranslations(SITE.lang).pages.blogSections;
 ---
 
 <div class="home-editorial">
@@ -20,29 +33,72 @@ const { featuredPost, fragments = [], wikiHighlights = [] } = Astro.props;
 
   {
     featuredPost && (
-      <section class="home-section" aria-labelledby="home-editorial-heading">
-        <header class="home-section-heading">
-          <div>
-            <>
-              <h2 id="home-editorial-heading">最近文章</h2>
-            </>
-          </div>
-          <a
-            class="home-section-link"
-            href={withBase("/posts")}
-            data-astro-prefetch="hover"
-          >
-            全部文章
-          </a>
-        </header>
-        <ul aria-label="最近发表的文章">
-          <Card {...featuredPost} presentation="featured" variant="h3" />
+      <section class="home-section home-feature" aria-label="本期主推">
+        <ul>
+          <PostBrowseItem
+            post={featuredPost}
+            variant="lead"
+            topicLabel={sectionLabels[getBlogSection(featuredPost)]}
+          />
         </ul>
       </section>
     )
   }
 
-  <div class="home-secondary">
+  <div class="home-directory">
+    {
+      recentPosts.length > 0 && (
+        <section
+          class="home-section home-recent"
+          aria-labelledby="home-recent-heading"
+        >
+          <header class="home-section-heading">
+            <h2 id="home-recent-heading">最近更新</h2>
+            <a class="home-section-link" href={withBase("/posts")}>
+              全部文章
+            </a>
+          </header>
+          <ul class="home-recent-list">
+            {recentPosts.map(post => (
+              <PostBrowseItem
+                {post}
+                variant="update"
+                topicLabel={sectionLabels[getBlogSection(post)]}
+              />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    {
+      highlightedPosts.length > 0 && (
+        <section
+          class="home-section home-highlights"
+          aria-labelledby="home-highlights-heading"
+        >
+          <header class="home-section-heading">
+            <h2 id="home-highlights-heading">栏目选读</h2>
+            <nav class="home-section-index" aria-label="博客栏目">
+              {BLOG_SECTIONS.map(section => (
+                <a href={withBase(`/posts/sections/${section}/`)}>
+                  {sectionLabels[section]}
+                </a>
+              ))}
+            </nav>
+          </header>
+          <ul class="home-highlights-list">
+            {highlightedPosts.map(({ post, section }) => (
+              <PostBrowseItem
+                {post}
+                variant="recent"
+                topicLabel={sectionLabels[section]}
+              />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
     {
       fragments.length > 0 && (
         <section
@@ -50,13 +106,7 @@ const { featuredPost, fragments = [], wikiHighlights = [] } = Astro.props;
           aria-labelledby="home-notes-heading"
         >
           <header class="home-section-heading">
-            <div>
-              <>
-                <h2 id="home-notes-heading">
-                  日常手记 <span>Notes</span>
-                </h2>
-              </>
-            </div>
+            <h2 id="home-notes-heading">日常手记</h2>
             <a
               class="home-section-link"
               href={withBase("/notes")}
@@ -65,7 +115,7 @@ const { featuredPost, fragments = [], wikiHighlights = [] } = Astro.props;
               全部手记
             </a>
           </header>
-          <ol class="home-notes-grid" aria-label="近期 Notes 预览">
+          <ol class="home-notes-grid" aria-label="近期手记">
             {fragments.map(preview => (
               <FragmentPreviewCard {preview} />
             ))}
@@ -73,221 +123,85 @@ const { featuredPost, fragments = [], wikiHighlights = [] } = Astro.props;
         </section>
       )
     }
-
-    {
-      wikiHighlights.length > 0 && (
-        <section
-          class="home-section home-wiki-editorial"
-          aria-labelledby="home-wiki-heading"
-        >
-          <header class="home-section-heading">
-            <div>
-              <>
-                <h2 id="home-wiki-heading">知识库</h2>
-              </>
-            </div>
-            <a
-              class="home-section-link"
-              href={withBase("/wiki")}
-              data-astro-prefetch="hover"
-            >
-              浏览全部知识
-            </a>
-          </header>
-          <ul class="home-wiki-list" aria-label="精选知识概念">
-            {wikiHighlights.map(item => (
-              <li>
-                <a
-                  href={item.href}
-                  data-astro-prefetch="hover"
-                  class="home-wiki-link"
-                >
-                  <div class="home-wiki-meta">
-                    <span class="home-wiki-domain">{item.domain.label}</span>
-                    <svg
-                      class="home-wiki-icon"
-                      aria-hidden="true"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z" />
-                    </svg>
-                  </div>
-                  <h3 title={item.title}>
-                    {item.title.replace(/\s*[（(][^（）()]*[）)]$/u, "")}
-                  </h3>
-                  {item.title.match(/[（(]([^（）()]*)[）)]$/u)?.[1] && (
-                    <p class="home-wiki-subtitle">
-                      {item.title.match(/[（(]([^（）()]*)[）)]$/u)?.[1]}
-                    </p>
-                  )}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
+    <slot name="footprint" />
   </div>
 </div>
 
 <style>
-  :global(.home-section) {
-    margin-bottom: 2.75rem;
+  .home-editorial {
+    --home-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    --home-gutter: clamp(2rem, 4vw, 3rem);
   }
-  :global(.home-section-heading) {
+
+  .home-directory {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.25rem, 4vw, 3.25rem) var(--home-gutter);
+    margin-top: var(--home-gutter);
+  }
+
+  .home-directory > :global(.home-section) {
+    min-width: 0;
+    margin-inline: 0;
+    border-top: 1px solid var(--border-strong);
+    padding-top: 0.625rem;
+  }
+
+  .home-editorial :global(.home-section-heading) {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.25rem;
   }
-  :global(.home-section-heading h2) {
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+
+  .home-editorial :global(.home-section-heading h2) {
+    font: 600 1.3125rem / 1.4 var(--font-serif);
+    color: var(--heading);
   }
-  .home-section-heading h2 span {
-    margin-left: 0.5rem;
-    font-size: 0.8rem;
-    font-family: var(--font-sans);
-    font-weight: 400;
-    color: var(--foreground-muted);
+
+  .home-section-index {
+    display: flex;
+    gap: clamp(0.5rem, 1.25vw, 1rem);
   }
-  :global(.home-section-link) {
+
+  .home-editorial :global(.home-section-heading a) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    flex-shrink: 0;
-    font-size: 0.875rem;
+    font: 0.875rem / 1.5 var(--font-sans);
     color: var(--foreground-muted);
     text-decoration: none;
   }
-  :global(.home-section-link:hover) {
+
+  .home-editorial :global(.home-section-heading a:hover) {
     color: var(--accent-strong);
     text-decoration: underline;
     text-underline-offset: 0.25em;
   }
-  :global(.home-section-link:focus-visible),
-  .home-wiki-link:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-  }
+
   .home-notes-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: 0;
-    padding: 0.25rem 1.25rem 0;
   }
-  .home-wiki-list {
-    display: grid;
-    gap: 1rem;
+
+  .home-directory :global(li + li) {
+    border-top: 1px solid var(--border);
   }
-  .home-wiki-list li {
-    min-width: 0;
-  }
-  .home-wiki-link {
-    display: block;
-    height: 100%;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--border);
-    border-radius: 0.75rem;
-    background: var(--surface);
-    text-decoration: none;
-    transition:
-      border-color 0.2s,
-      background-color 0.2s;
-  }
-  .home-wiki-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
-  }
-  .home-wiki-icon {
-    flex-shrink: 0;
-    color: var(--foreground-muted);
-  }
-  .home-wiki-domain {
-    font-family: var(--font-sans);
-    font-size: 0.7rem;
-    color: var(--foreground-muted);
-  }
-  .home-wiki-link h3 {
-    font-size: 1.1rem;
-    line-height: 1.6;
-    font-weight: 600;
-    color: var(--foreground);
-  }
-  .home-wiki-subtitle {
-    margin-top: 0.25rem;
-    font-family: var(--font-sans);
-    font-size: 0.8rem;
-    line-height: 1.6;
-    color: var(--foreground-muted);
-    overflow-wrap: anywhere;
-  }
-  .home-wiki-link:hover {
-    border-color: var(--accent);
-    background: var(--accent-softer);
-  }
-  .home-wiki-link:hover h3,
-  .home-wiki-link:hover .home-wiki-icon {
-    color: var(--accent-strong);
-  }
-  @media (min-width: 768px) {
-    .home-wiki-list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  @media (min-width: 56rem) {
+    .home-directory {
+      grid-template-columns: var(--home-columns);
     }
-  }
-  @media (max-width: 767px) {
-    .home-wiki-list {
-      gap: 0;
-      border-block: 1px solid var(--border);
+
+    .home-editorial :global(.home-section-heading h2) {
+      font-size: 1.375rem;
     }
-    .home-wiki-list li + li {
-      border-top: 1px solid var(--border);
-    }
-    .home-wiki-link {
-      position: relative;
-      padding: 0.875rem 2rem 0.875rem 0;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-    }
-    .home-wiki-meta {
-      margin: 0;
-    }
-    .home-wiki-domain {
-      display: none;
-    }
-    .home-wiki-icon {
-      position: absolute;
-      right: 0.25rem;
-      top: 1.1rem;
-    }
-    .home-wiki-subtitle {
-      margin-top: 0.125rem;
-    }
-  }
-  @media (max-width: 639px) {
-    :global(.home-section) {
-      margin-bottom: 2rem;
-    }
-    .home-notes-grid {
-      padding-inline: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .home-wiki-link {
-      transition: none;
+
+    .home-directory > :global(.home-section:only-child) {
+      grid-column: 1 / -1;
     }
   }
 </style>

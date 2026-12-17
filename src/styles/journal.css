@@ -310,14 +310,8 @@
     border-top: 0;
   }
 
-  .journal-page .journal-timeline-chapter > h2 {
-    scroll-margin-top: 8rem;
-  }
-
   .journal-page .journal-timeline-date {
-    position: sticky;
-    top: var(--site-header-height, 4rem);
-    z-index: 2;
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -345,15 +339,6 @@
     font-size: inherit;
     font-weight: 500;
     white-space: nowrap;
-  }
-
-  .journal-page .journal-chapter > :where(p, ul, ol, blockquote, pre, table) {
-    max-width: 48rem;
-  }
-
-  .journal-page .journal-chapter > .journal-timeline-date {
-    max-width: none;
-    width: 100%;
   }
 
   .journal-page .journal-photos {
@@ -444,19 +429,6 @@
       grid-template-columns: minmax(0, 1fr);
     }
   }
-}
-
-.journal-page #sidebar.reading-navigation-desktop {
-  position: static;
-  display: block;
-  width: auto;
-  height: auto;
-  max-height: none;
-  margin-block: 2rem;
-}
-
-.journal-page .reading-navigation-mobile {
-  display: none;
 }
 
 /* Typography puts object-fit in the base layer with !important; override there
@@ -598,6 +570,8 @@
 
 .journal-page .journal-photos[data-photo-layout="wide"] {
   grid-template-columns: minmax(0, 1fr);
+  max-width: 100%;
+  margin-inline: 0;
 }
 
 .journal-page .journal-photos[data-photo-layout="wide"] > .rehype-figure,
@@ -823,61 +797,25 @@
   margin-bottom: 0;
 }
 
-/* Override the global :target offset, including the sticky chapter date. */
+/* Leave room for the chapter date above the linked heading. */
 .journal-page #article .journal-timeline-chapter > h2[id] {
-  scroll-margin-top: calc(var(--site-header-height, 4rem) + 4rem);
-}
-
-@media (max-width: 767px) {
-  .journal-page
-    #article
-    :is(.journal-chapter, .journal-timeline-chapter)
-    > h2[id] {
-    scroll-margin-top: calc(var(--site-header-height, 4rem) + 4rem);
-  }
-
-  .journal-page .journal-timeline-date {
-    position: relative;
-    top: auto;
-    min-height: 2.75rem;
-  }
+  scroll-margin-top: calc(max(var(--site-header-height, 4rem), 4.25rem) + 4rem);
 }
 
 .journal-page .journal-photos figcaption {
   font-size: 0.875rem;
 }
 
-.article-page.journal-page .article-hero-copy {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem 1.25rem;
-}
-
 .article-page.journal-page :is(.article-hero-title, .article-hero-summary) {
-  flex-basis: 100%;
-  min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .article-page.journal-page .article-hero-summary {
-  margin: 0 0 0.375rem;
   text-wrap: pretty;
 }
 
-.article-page.journal-page :is(.article-hero-context, .article-hero-meta) {
-  margin-top: 0;
-}
-
-.article-page.journal-page .article-hero-context .article-hero-category {
-  margin: 0;
-  color: var(--foreground);
-  font-size: 0.8125rem;
-}
-
-html[data-theme="dark"] .article-page.journal-page .article-hero-meta {
-  flex-basis: 100%;
+.article-page.journal-page .article-hero-context {
+  gap: 0.25rem 0.875rem;
 }
 
 @media (max-width: 640px) {
@@ -1087,20 +1025,6 @@ html[data-theme="dark"] .article-page.journal-page .article-hero-meta {
   }
 }
 
-/* Extend the sticky boundary through the next chapter's date inset. */
-.journal-page .journal-timeline-chapter:has(+ .journal-timeline-chapter) {
-  --date-handoff-overlap: 1.75rem;
-  margin-bottom: calc(-1 * var(--date-handoff-overlap));
-}
-
-.journal-page
-  .journal-timeline-chapter:has(+ .journal-timeline-chapter)::after {
-  content: "";
-  display: block;
-  height: var(--date-handoff-overlap);
-  pointer-events: none;
-}
-
 /* Journal chrome stays quieter than the photographs and paper notes. */
 body:has(.journal-page) #site-header {
   box-shadow: none;
@@ -1114,4 +1038,48 @@ body:has(.journal-page) .year-progress[data-content-themed] {
 body:has(.journal-page) .year-progress-bar,
 body:has(.journal-page) .year-progress-bar::after {
   box-shadow: none;
+}
+
+@media (max-width: 767px) {
+  .journal-page .journal-chapter-mobile--inline {
+    position: static;
+    width: 100%;
+    translate: none;
+    z-index: auto;
+    margin-block: 0.375rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+  }
+
+  .journal-chapter-mobile--inline summary {
+    display: list-item;
+    width: 100%;
+    height: auto;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    margin: 0;
+    color: var(--foreground);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    list-style: revert;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .journal-chapter-mobile--inline summary::before {
+    content: none;
+  }
+
+  .journal-chapter-mobile--inline summary::-webkit-details-marker {
+    display: revert;
+  }
+
+  .journal-page .journal-chapter-mobile--inline nav {
+    position: static;
+    width: auto;
+    border-top: 1px solid var(--line-soft);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
 }

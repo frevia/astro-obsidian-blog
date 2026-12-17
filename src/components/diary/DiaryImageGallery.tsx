@@ -41,6 +41,9 @@ export default function DiaryImageGallery({
   images = [],
   htmlContent,
 }: DiaryImageGalleryProps) {
+  const [collapsed, setCollapsed] = useState(false);
+  // Keep every original link accessible before hydration and without scripts.
+  useEffect(() => setCollapsed(images.length > 9), [images.length]);
   const previewRef = useRef<HTMLDialogElement>(null);
   const [preview, setPreview] = useState<{ src: string; alt: string } | null>(
     null
@@ -113,16 +116,14 @@ export default function DiaryImageGallery({
       aria-label={`图片集合，共 ${optimizedImages.length} 张图片`}
     >
       <div
-        className={`grid gap-2 ${
-          htmlContent
-            ? "w-full grid-cols-1"
-            : optimizedImages.length === 1
-              ? "max-w-80 grid-cols-1"
-              : optimizedImages.length === 2
-                ? "max-w-83 grid-cols-2"
-                : optimizedImages.length === 4
-                  ? "max-w-83 grid-cols-2"
-                  : "max-w-126 grid-cols-3"
+        className={`grid gap-2 sm:gap-2.5 ${
+          optimizedImages.length === 1
+            ? htmlContent
+              ? "w-full grid-cols-1"
+              : "max-w-112 grid-cols-1"
+            : optimizedImages.length === 2 || optimizedImages.length === 4
+              ? "max-w-[23.875rem] grid-cols-2"
+              : "max-w-[35.125rem] grid-cols-3"
         }`}
       >
         {optimizedImages.map((optimizedImage, index) => {
@@ -134,10 +135,13 @@ export default function DiaryImageGallery({
           return (
             <a
               key={`${image.original}-${index}`}
-              className={`lg-item group block overflow-hidden rounded-xl focus:ring-skin-accent focus:outline-none ${
+              hidden={collapsed && index >= 9}
+              className={`lg-item group block overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:ring-accent ${
                 optimizedImages.length === 1
-                  ? "relative"
-                  : "image-item relative aspect-square"
+                  ? "relative justify-self-start"
+                  : index === 8
+                    ? "image-item relative col-start-3 row-start-3 aspect-square"
+                    : "image-item relative aspect-square"
               }`}
               style={
                 optimizedImages.length === 1
@@ -173,7 +177,11 @@ export default function DiaryImageGallery({
                 alt={image.alt || `图片 ${index + 1}`}
                 width={optimizedImage.width}
                 height={optimizedImage.height}
-                className="app-card-media h-full w-full cursor-pointer object-cover transition-transform duration-300 hover:scale-105"
+                className={`app-card-media cursor-pointer ${
+                  optimizedImages.length === 1
+                    ? "h-auto max-h-[28rem] w-auto max-w-full object-contain"
+                    : "h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                }`}
                 style={
                   optimizedImages.length === 1
                     ? undefined
@@ -190,6 +198,23 @@ export default function DiaryImageGallery({
             </a>
           );
         })}
+        {collapsed && (
+          <button
+            type="button"
+            className="z-10 col-start-3 row-start-3 m-1 min-h-11 min-w-11 cursor-pointer place-self-end rounded-lg bg-black/70 px-2 text-white"
+            aria-label={`展开其余 ${images.length - 9} 张图片`}
+            onClick={() => {
+              setCollapsed(false);
+              requestAnimationFrame(() =>
+                galleryRef.current
+                  ?.querySelectorAll<HTMLAnchorElement>(".lg-item")[9]
+                  ?.focus()
+              );
+            }}
+          >
+            +{images.length - 9}
+          </button>
+        )}
       </div>
       <dialog
         ref={previewRef}

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
+import ArchiveHero from "@/components/ArchiveHero.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import { buildWikiCatalog, WIKI_DOMAINS } from "@/utils/wikiCatalog";
@@ -22,14 +23,6 @@ const graphEntries = entries.map(entry => ({
 }));
 const graph = buildWikilinkGraph(graphEntries);
 const catalog = buildWikiCatalog(entries, graph);
-const domainIcons = {
-  trust: "M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z M8 12l3 3 5-6",
-  learning:
-    "M12 5v16 M3 3h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v16h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3Z",
-  thinking: "M9 18h6 M10 21h4 M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2Z",
-  living:
-    "M12 21v-9 M12 16C5 16 3 12 3 6c6 0 9 3 9 8 M12 12c0-6 4-9 9-9 0 6-3 10-9 10",
-};
 const layoutProps = {
   title: `知识库 | ${SITE.title}`,
   description: "读书和学习时整理的概念笔记。",
@@ -45,28 +38,16 @@ const layoutProps = {
   <Header />
   <main
     id="main-content"
-    class="wiki-library page-shell mx-auto mt-6 w-full max-w-app px-4 pb-16"
+    class="wiki-library page-shell publication-shell mt-6 pb-16"
     data-content-kind="wiki"
     data-pagefind-body
     data-pagefind-weight="4"
   >
     <span class="sr-only" data-pagefind-meta="type">wiki</span>
 
-    <header class="wiki-hero">
-      <div class="page-intro">
-        <h1
-          class="page-title text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
-          data-pagefind-meta="title"
-        >
-          知识库
-        </h1>
-        <p
-          class="page-desc mt-2 text-sm leading-7 text-foreground/75 sm:text-base"
-        >
-          读书和学习时整理的概念笔记。
-        </p>
-      </div>
-      <label class="wiki-search">
+    <ArchiveHero indexTitle>
+      知识库
+      <label class="wiki-search" slot="action">
         <span class="sr-only">搜索知识页</span>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="11" cy="11" r="6.5"></circle>
@@ -79,27 +60,25 @@ const layoutProps = {
           autocomplete="off"
         />
       </label>
-    </header>
+    </ArchiveHero>
 
-    <section class="wiki-domains" aria-label="知识领域" data-pagefind-ignore>
-      <div class="wiki-filters" role="group" aria-label="知识领域筛选">
+    <section
+      class="wiki-domains section-nav"
+      aria-label="知识领域"
+      data-pagefind-ignore
+    >
+      <div
+        class="wiki-filters section-links"
+        role="group"
+        aria-label="知识领域筛选"
+      >
         <button
           type="button"
-          class="wiki-filter is-active"
+          class="wiki-filter"
           data-wiki-filter="all"
           aria-pressed="true"
           aria-controls="wiki-directory"
         >
-          <svg
-            class="wiki-category-icon"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-          </svg>
           全部 <span>{catalog.length}</span>
         </button>
         {
@@ -111,13 +90,6 @@ const layoutProps = {
               aria-pressed="false"
               aria-controls="wiki-directory"
             >
-              <svg
-                class="wiki-category-icon"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path d={domainIcons[domain.key]} />
-              </svg>
               {domain.label}
               <span>
                 {catalog.filter(item => item.domain.key === domain.key).length}
@@ -149,11 +121,6 @@ const layoutProps = {
                 data-wiki-domain-section={domain.key}
               >
                 <header class="wiki-directory-heading">
-                  <span class="wiki-category-badge" aria-hidden="true">
-                    <svg class="wiki-category-icon" viewBox="0 0 24 24">
-                      <path d={domainIcons[domain.key]} />
-                    </svg>
-                  </span>
                   <h3>{domain.label}</h3>
                   <span class="wiki-directory-count">{items.length}</span>
                 </header>
@@ -258,7 +225,6 @@ const layoutProps = {
         domain = button.dataset.wikiFilter ?? "all";
         buttons.forEach(item => {
           const active = item === button;
-          item.classList.toggle("is-active", active);
           item.setAttribute("aria-pressed", String(active));
         });
         apply();

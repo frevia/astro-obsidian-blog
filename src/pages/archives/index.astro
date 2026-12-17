@@ -99,11 +99,11 @@ const yearGroups = Object.entries(
               .sort(([monthA], [monthB]) => Number(monthB) - Number(monthA))
               .map(([month, monthGroup]) => (
                 <div
-                  class="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4"
+                  class="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-4"
                   data-month-group
                 >
                   <div class="mt-2 mb-1 min-w-32 sm:mt-6 sm:mb-0">
-                    <div class="archive-month-label inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-foreground/85 sm:text-base">
+                    <div class="archive-month-label text-heading inline-flex items-center gap-2 text-sm font-semibold sm:text-base">
                       <span>{months[Number(month) - 1]}</span>
                       <span class="text-foreground-muted sm:hidden">
                         {tplStr(t.pages.archivesPostCount, {
@@ -173,9 +173,7 @@ const yearGroups = Object.entries(
     }
 
     [data-month-group] + [data-month-group] {
-      margin-top: 0.4rem;
-      border-top: 1px dashed color-mix(in oklab, var(--border) 75%, transparent);
-      padding-top: 0.85rem;
+      margin-top: 1rem;
     }
 
     .archive-year-sort {

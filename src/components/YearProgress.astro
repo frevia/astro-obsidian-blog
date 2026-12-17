@@ -16,7 +16,7 @@ const siteTimezone = SITE.timezone;
   aria-valuenow="0"
   style="--year-progress: 0%"
 >
-  <div class="year-progress-bar" data-active="0" style="width: 0%">
+  <div class="year-progress-bar" style="width: 0%">
     <div class="year-progress-tooltip end">0%</div>
   </div>
 </div>
@@ -78,7 +78,6 @@ const siteTimezone = SITE.timezone;
 
   let animationId = null;
   let animating = false;
-  let tooltipHideTimer = null;
   const GLOBAL_FLAG = "__yearProgressDidInitialAnimation";
   const PAGE_LOAD_HANDLER = "__yearProgressPageLoadHandler";
   const DOM_READY_HANDLER = "__yearProgressDomReadyHandler";
@@ -103,8 +102,6 @@ const siteTimezone = SITE.timezone;
     const to = Math.min(Math.max(target, 0), 100);
     const start = performance.now();
     animating = true;
-    tooltip.classList.add("visible");
-    if (tooltipHideTimer) window.clearTimeout(tooltipHideTimer);
     if (animationId) cancelAnimationFrame(animationId);
 
     function frame(now) {
@@ -113,7 +110,6 @@ const siteTimezone = SITE.timezone;
       const current = from + (to - from) * eased;
 
       bar.style.width = current + "%";
-      bar.dataset.active = current > 0.05 ? "1" : "0";
       root.style.setProperty("--year-progress", current + "%");
       root.setAttribute("aria-valuenow", current.toFixed(1));
       const year = getCurrentYear();
@@ -129,10 +125,6 @@ const siteTimezone = SITE.timezone;
       } else {
         animating = false;
         animationId = null;
-        tooltipHideTimer = window.setTimeout(() => {
-          tooltip.classList.remove("visible");
-          tooltipHideTimer = null;
-        }, 2400);
       }
     }
 
@@ -147,7 +139,6 @@ const siteTimezone = SITE.timezone;
       if (!els) return;
       const { root, bar, tooltip } = els;
       bar.style.width = progress + "%";
-      bar.dataset.active = progress > 0.05 ? "1" : "0";
       root.style.setProperty("--year-progress", progress + "%");
       root.setAttribute("aria-valuenow", progress.toFixed(1));
       const year = getCurrentYear();
@@ -239,7 +230,7 @@ const siteTimezone = SITE.timezone;
     right: 0;
     /* 细轨道与 header 边界融为一体，避免抢过导航内容的视觉重量。 */
     bottom: -1px;
-    height: 2px;
+    height: 1px;
     background: color-mix(in oklab, var(--border) 62%, var(--surface));
     background-origin: border-box;
     background-clip: border-box;
@@ -289,27 +280,6 @@ const siteTimezone = SITE.timezone;
     pointer-events: none;
   }
 
-  .year-progress-bar::after {
-    position: absolute;
-    top: 50%;
-    right: -0.1875rem;
-    width: 0.375rem;
-    height: 0.375rem;
-    border: 1px solid var(--surface);
-    border-radius: 9999px;
-    background: var(--year-progress-end);
-    box-shadow: 0 0 0 1px
-      color-mix(in oklab, var(--year-progress-end) 48%, transparent);
-    content: "";
-    opacity: 0;
-    transform: translateY(-50%);
-    transition: opacity 160ms ease;
-  }
-
-  .year-progress-bar[data-active="1"]::after {
-    opacity: 1;
-  }
-
   .year-progress-tooltip {
     position: absolute;
     top: calc(100% + 0.45rem);
@@ -336,12 +306,6 @@ const siteTimezone = SITE.timezone;
     z-index: 100;
   }
 
-  /* 在动画或 JS 显示时使用 */
-  .year-progress-tooltip.visible {
-    opacity: 1;
-    visibility: visible;
-  }
-
   /* 显示在进度条末尾 */
   .year-progress-tooltip.end {
     left: 100%;
@@ -360,10 +324,6 @@ const siteTimezone = SITE.timezone;
   }
 
   @media (max-width: 639px) {
-    .year-progress {
-      height: 1px;
-    }
-
     .year-progress-tooltip {
       display: none;
     }
@@ -371,7 +331,6 @@ const siteTimezone = SITE.timezone;
 
   @media (prefers-reduced-motion: reduce) {
     .year-progress,
-    .year-progress-bar::after,
     .year-progress-tooltip {
       transition: none;
     }

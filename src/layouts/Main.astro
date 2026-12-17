@@ -1,4 +1,6 @@
 ---
+import ArchiveHero from "@/components/ArchiveHero.astro";
+
 interface PageOptions {
   pageDesc?: string;
   pageDescClass?: string;
@@ -20,42 +22,25 @@ const { props } = Astro;
 
 <main
   id="main-content"
-  class="page-main page-shell mx-auto mt-6 w-full max-w-app px-4 pb-8"
+  class="page-main page-shell publication-shell mt-6 pb-8"
 >
-  <header class="page-intro mb-7" aria-labelledby="page-heading">
+  <ArchiveHero
+    description={props.pageDesc}
+    descriptionClass={props.pageDescClass}
+  >
     {
       "titleTransition" in props ? (
-        <h1
-          id="page-heading"
-          class="page-title text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
-        >
+        <>
           {props.pageTitle[0]}
           <span transition:name={props.titleTransition}>
             {props.pageTitle[1]}
           </span>
-        </h1>
+        </>
       ) : (
-        <h1
-          id="page-heading"
-          class="page-title text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
-        >
-          {props.pageTitle}
-        </h1>
+        props.pageTitle
       )
     }
-    {
-      props.pageDesc ? (
-        <p
-          class:list={[
-            "page-desc mt-2 text-sm leading-7 text-foreground/75 sm:text-base",
-            props.pageDescClass,
-          ]}
-        >
-          {props.pageDesc}
-        </p>
-      ) : null
-    }
-    <slot name="header-extra" />
-  </header>
+    <slot name="header-extra" slot="action" />
+  </ArchiveHero>
   <slot />
 </main>

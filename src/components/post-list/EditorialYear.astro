@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import Card from "@/components/Card.astro";
+import PostBrowseItem from "./PostBrowseItem.astro";
 
 interface Props {
   year: string;
@@ -11,22 +11,18 @@ const { year, posts } = Astro.props;
 ---
 
 <section
-  class="mx-0 mb-12 grid max-w-none gap-5 px-0 md:grid-cols-[3.25rem_minmax(0,1fr)] md:gap-3"
+  class="mx-0 mb-12 grid max-w-none gap-2 px-0 md:grid-cols-[4.75rem_minmax(0,1fr)] md:gap-4"
   aria-labelledby={`year-${year}`}
 >
   <header class="relative">
     <h2
       id={`year-${year}`}
-      class="text-4xl leading-none font-semibold tracking-[-0.04em] text-foreground-muted tabular-nums md:sticky md:top-[calc(var(--site-header-height,4rem)+1.25rem)] md:[writing-mode:vertical-rl]"
+      class="text-xl font-semibold tracking-tight text-foreground-muted tabular-nums md:sticky md:top-[calc(var(--site-header-height,4rem)+1.25rem)] md:pt-5"
     >
       {year}
     </h2>
   </header>
-  <ol class="flex min-w-0 flex-col gap-4" aria-label={`${year} 年文章`}>
-    {
-      posts.map(post => (
-        <Card {...post} presentation="editorial" variant="h3" />
-      ))
-    }
+  <ol class="flex min-w-0 flex-col" aria-label={`${year} 年文章`}>
+    {posts.map(post => <PostBrowseItem {post} variant="text" />)}
   </ol>
 </section>

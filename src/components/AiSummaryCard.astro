@@ -3,10 +3,53 @@ interface Props {
   summary: string;
   title?: string;
 }
+
 const { summary, title = "AI 总结" } = Astro.props;
 ---
 
-<div class="app-panel mt-6 mb-8 border-l-4 border-l-accent/45 px-4 py-3">
-  <h3 class="mb-2 text-base font-semibold text-foreground/90">{title}</h3>
-  <p class="text-sm leading-relaxed text-foreground/80">{summary}</p>
-</div>
+<details class="summary-disclosure" name="article-tools">
+  <summary>{title}<span aria-hidden="true">⌄</span></summary>
+  <p>{summary}</p>
+</details>
+
+<style>
+  .summary-disclosure {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--foreground-muted);
+  }
+
+  .summary-disclosure summary {
+    width: fit-content;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .summary-disclosure summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .summary-disclosure[open] summary span {
+    transform: rotate(180deg);
+  }
+
+  .summary-disclosure summary:hover {
+    color: var(--foreground);
+  }
+
+  .summary-disclosure summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .summary-disclosure p {
+    max-width: 44rem;
+    margin-block: 0.25rem 1rem;
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+</style>

@@ -10,6 +10,14 @@ import RelatedPostLink from "./diary/RelatedPostLink";
 // `await import("lightgallery")`) so this compatibility renderer has no
 // second gallery implementation.
 
+function NoteText({ html }: { html: string }) {
+  return React.createElement(
+    "note-excerpt",
+    null,
+    <div className="note-prose" dangerouslySetInnerHTML={{ __html: html }} />
+  );
+}
+
 export interface TimelineItemProps {
   time: string;
   date?: string;
@@ -95,12 +103,7 @@ const TimelineItemReact: React.FC<TimelineItemProps> = ({
           <div className="min-w-0 flex-1">
             {/* 帖子内容 */}
             <div className="text-skin-base">
-              {text && (
-                <div
-                  className="text-base leading-relaxed"
-                  dangerouslySetInnerHTML={{ __html: text }}
-                />
-              )}
+              {text && <NoteText html={text} />}
 
               {images && images.length > 0 && (
                 <DiaryImageGallery images={images} htmlContent={htmlContent} />
@@ -154,12 +157,7 @@ const TimelineItemReact: React.FC<TimelineItemProps> = ({
 
               {relatedPostLink && <RelatedPostLink {...relatedPostLink} />}
 
-              {postText && (
-                <div
-                  className="mb-2 text-base leading-relaxed"
-                  dangerouslySetInnerHTML={{ __html: postText }}
-                />
-              )}
+              {postText && <NoteText html={postText} />}
 
               {/* 脚注 */}
               {footnoteHtml && (

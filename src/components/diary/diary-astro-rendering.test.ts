@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import DiaryHeading from "./DiaryHeading";
+import { diaryQuarters, relativeDay } from "./diaryDates";
 import DiaryImageGallery from "./DiaryImageGallery";
 import RelatedPostLink from "./RelatedPostLink";
 
@@ -68,17 +70,72 @@ describe("Astro diary rendering contracts", () => {
     expect(html).not.toContain("border-");
   });
 
+  it("shows the day, weekday and first timestamp without an author column", () => {
+    for (const hideYear of [false, true]) {
+      const markup = renderToStaticMarkup(
+        React.createElement(DiaryHeading, {
+          date: "2026-10-24",
+          time: "20:00",
+          hideYear,
+        })
+      );
+      expect(markup).toContain('id="date-2026-10-24"');
+      expect(markup).toContain('dateTime="2026-10-24T20:00"');
+      expect(markup).toContain("周六");
+      expect(markup).toContain(
+        hideYear ? ">10 月 24 日<" : ">2026 年 10 月 24 日<"
+      );
+    }
+    expect(relativeDay("2026-12-31", "2027-01-01")).toBe("昨天");
+    expect(relativeDay("2026-12-29", "2027-01-01")).toBe("");
+  });
+
+  it("links only populated quarters in reverse order across years", () => {
+    expect(
+      diaryQuarters([
+        { id: "2025/2025-12-31.md" },
+        { id: "2026-03-31" },
+        { id: "2026-04-01" },
+        { id: "2026-01-01" },
+      ])
+    ).toEqual(["2026-Q2", "2026-Q1", "2025-Q4"]);
+  });
+
+  it("keeps every image link accessible without JavaScript, including beyond nine", () => {
+    for (const count of [1, 2, 3, 4, 5, 10]) {
+      const images = Array.from({ length: count }, (_, i) => ({
+        src: `/thumb-${i}`,
+        original: `/full-${i}`,
+        alt: "图片",
+        title: "",
+        width: 600,
+        height: 400,
+      }));
+      const html = renderToStaticMarkup(
+        React.createElement(DiaryImageGallery, { images })
+      );
+      expect(html).toContain(
+        `grid-cols-${count === 1 ? 1 : [2, 4].includes(count) ? 2 : 3}`
+      );
+      expect(html.match(/href="\/full-/g)).toHaveLength(count);
+      expect(html).not.toContain(' hidden=""');
+      if (count === 1) expect(html).toContain("object-contain");
+    }
+  });
+
   it("hydrates comments only when their static entry reaches the viewport", () => {
     const entry = source("DiaryEntry.astro");
 
     expect(entry).toContain('client:visible={{ rootMargin: "300px" }}');
     expect(entry).toContain('mode="inline"');
-    expect(entry).toContain("data-diary-date");
-    expect(entry).toContain("diary-date-accent");
     for (const renderer of [entry, source("../DiaryEntryReact.tsx")]) {
       expect(renderer).not.toContain("sm:-mt-10");
-      expect(renderer).toContain("notes-author-avatar");
-      expect(renderer).toContain("notes-author-header");
+      expect(renderer).not.toContain("notes-author-avatar");
+      expect(renderer).toContain("<DiaryHeading");
+      expect(renderer).toContain('mode="inline"');
+      expect(renderer).toContain(
+        'timestamp={`${date} ${timeBlocks[0]?.time ?? ""}`}'
+      );
       expect(renderer).toContain("withBase(`/diary/${date}`)");
       expect(renderer.match(/<TwikooThread/g)).toHaveLength(1);
     }
@@ -88,7 +145,7 @@ describe("Astro diary rendering contracts", () => {
     expect(entry).not.toContain("<script");
 
     const feed = source("DiaryFeed.astro");
-    expect(feed).toContain("Asia/Shanghai");
+    expect(feed).toContain("relativeDay");
     expect(feed).toContain('"astro:page-load"');
     expect(feed.match(/<script>/g)).toHaveLength(1);
   });

@@ -17,7 +17,7 @@ describe("UI i18n migration", () => {
     "src/layouts/PostDetails.astro",
     "src/pages/404.astro",
     "src/pages/search.astro",
-    "src/pages/posts/[...page].astro",
+    "src/layouts/BlogIndex.astro",
     "src/pages/posts/[tag]/[...page].astro",
     "src/pages/tags/index.astro",
     "src/pages/archives/index.astro",

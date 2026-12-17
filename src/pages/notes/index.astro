@@ -8,6 +8,8 @@ import { getCollection } from "astro:content";
 import { parseEntry } from "@/utils/parseEntry";
 import DiaryFeed from "@/components/diary/DiaryFeed.astro";
 import DiaryLoadMore from "@/components/diary/DiaryLoadMore";
+import DiaryArchive from "@/components/diary/DiaryArchive.astro";
+import { diaryQuarters } from "@/components/diary/diaryDates";
 import ArchiveHero from "@/components/ArchiveHero.astro";
 
 const diaryEntries = await getCollection("diary");
@@ -42,7 +44,7 @@ const paginationInfo = {
     data-pagefind-ignore
     role="main"
     aria-label="Notes 页主要内容"
-    class="page-shell mx-auto mt-6 w-full max-w-app min-w-0 px-4 pb-8"
+    class="notes-page page-shell mx-auto mt-6 w-full max-w-app min-w-0 px-4 pb-8"
   >
     <a
       href="#diary-content"
@@ -57,7 +59,10 @@ const paginationInfo = {
       role="region"
       aria-labelledby="notes-heading"
     >
-      <ArchiveHero />
+      <ArchiveHero id="notes-heading" description="想到什么，就记一点。">
+        Notes
+        <DiaryArchive slot="action" quarters={diaryQuarters(sortedEntries)} />
+      </ArchiveHero>
 
       <div id="diary-description" class="sr-only">
         Notes 条目按时间倒序排列，每页显示 {ITEMS_PER_PAGE} 条记录，当前共有

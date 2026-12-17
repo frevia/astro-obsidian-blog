@@ -3,6 +3,7 @@ import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 import { SITE, BLOG_PATH, DIARY_PATH, WIKI_PATH } from "@/config";
 import { normalizeEventFields, parsePublishedDate } from "@/utils/contentDates";
+import { BLOG_SECTIONS } from "@/utils/blogSection";
 
 const normalizeAuthor = (
   author?: string | string[] | null,
@@ -52,6 +53,8 @@ const blog = defineCollection({
           eventEndDate: z.unknown().optional(),
           title: z.string(),
           pageLayout: z.enum(["journal"]).optional(),
+          section: z.enum(BLOG_SECTIONS).optional(),
+          homeLead: z.boolean().optional(),
           album: z.boolean().default(false),
           tags: z.array(z.string()).default(["其他"]),
           cover: image().or(z.string()).optional(),

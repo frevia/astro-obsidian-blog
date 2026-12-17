@@ -38,10 +38,13 @@ export function initReadingNavigation(
 
   const mobileSidebar = root.querySelector("[data-reading-navigation-mobile]");
   const articleHero = doc.querySelector<HTMLElement>("[data-article-hero]");
+  const inlineOnMobile = root.hasAttribute("data-inline-on-mobile");
   const mobileActiveClass = "is-mobile-reading-active";
   const view = doc.defaultView;
 
   const updateMobileVisibility = () => {
+    if (inlineOnMobile) return;
+
     const header = doc.getElementById("site-header");
     const headerBottom =
       header instanceof HTMLElement
@@ -136,7 +139,10 @@ export function initReadingNavigation(
     let didScroll = false;
     entries
       .filter(
-        entry => entry.heading === activeHeading && isRenderable(entry.tocItem)
+        entry =>
+          entry.heading === activeHeading &&
+          isRenderable(entry.tocItem) &&
+          !(inlineOnMobile && mobileSidebar?.contains(entry.tocItem))
       )
       .forEach(entry => {
         entry.link.scrollIntoView({
@@ -157,7 +163,14 @@ export function initReadingNavigation(
     let activeHeading = headings[0];
 
     for (const heading of headings) {
-      if (heading.getBoundingClientRect().top > offset) break;
+      const top = heading.getBoundingClientRect().top;
+      if (top > offset) {
+        // The anchor can land below the header to leave room for a chapter date.
+        const margin = parseFloat(
+          view?.getComputedStyle(heading).scrollMarginTop ?? "0"
+        );
+        if (top > (margin || 0) + 1) break;
+      }
       activeHeading = heading;
     }
     // The last heading may never reach the header offset on a short final section.
@@ -178,6 +191,7 @@ export function initReadingNavigation(
       const topLevel = entry.tocItem.dataset.tocTopLevel ?? "";
       const branch = entry.tocItem.dataset.tocBranch ?? "";
       const visible =
+        (inlineOnMobile && mobileSidebar?.contains(entry.tocItem)) ||
         depth <= 2 ||
         (depth === 3 && topLevel === activeTopLevel) ||
         (depth >= 4 && topLevel === activeTopLevel && branch === activeBranch);
@@ -224,7 +238,19 @@ export function initReadingNavigation(
     scrollActiveEntryIntoView(activeHeadingState, true);
   };
 
+  const closeInlineMenu = (event: Event) => {
+    if (
+      inlineOnMobile &&
+      mobileSidebar instanceof HTMLDetailsElement &&
+      event.target instanceof Element &&
+      event.target.closest("a[data-toc-link]")
+    ) {
+      mobileSidebar.open = false;
+    }
+  };
+
   doc.addEventListener("scroll", updateActiveLink, { passive: true });
+  mobileSidebar?.addEventListener("click", closeInlineMenu);
   view?.addEventListener("resize", updateActiveLink, { passive: true });
   mobileSidebar?.addEventListener("toggle", onMobileToggle);
   updateActiveLink();
@@ -233,6 +259,7 @@ export function initReadingNavigation(
     doc.removeEventListener("scroll", updateActiveLink);
     view?.removeEventListener("resize", updateActiveLink);
     mobileSidebar?.removeEventListener("toggle", onMobileToggle);
+    mobileSidebar?.removeEventListener("click", closeInlineMenu);
     root.classList.remove(mobileActiveClass);
     if (mobileSidebar instanceof HTMLDetailsElement) {
       mobileSidebar.open = false;

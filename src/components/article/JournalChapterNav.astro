@@ -4,8 +4,9 @@ import IconX from "@/assets/icons/IconX.svg";
 
 interface Props {
   headings: { text: string; slug: string }[];
+  inlineOnMobile?: boolean;
 }
-const { headings } = Astro.props;
+const { headings, inlineOnMobile = false } = Astro.props;
 ---
 
 {
@@ -28,20 +29,32 @@ const { headings } = Astro.props;
           ))}
         </ol>
       </nav>
-      <details class="journal-chapter-mobile" data-edge="right">
+      <details
+        class:list={[
+          "journal-chapter-mobile",
+          { "journal-chapter-mobile--inline": inlineOnMobile },
+        ]}
+        data-edge="right"
+      >
         <summary aria-label="章节目录">
-          <IconChevronLeft
-            class="journal-chapter-restore-icon"
-            aria-hidden="true"
-          />
+          {inlineOnMobile ? (
+            <span>章节目录</span>
+          ) : (
+            <IconChevronLeft
+              class="journal-chapter-restore-icon"
+              aria-hidden="true"
+            />
+          )}
         </summary>
         <nav aria-label="日记章节">
-          <div class="journal-chapter-panel-header">
-            <p>文章目录</p>
-            <button type="button" data-chapter-collapse aria-label="收起目录">
-              <IconX aria-hidden="true" />
-            </button>
-          </div>
+          {!inlineOnMobile && (
+            <div class="journal-chapter-panel-header">
+              <p>文章目录</p>
+              <button type="button" data-chapter-collapse aria-label="收起目录">
+                <IconX aria-hidden="true" />
+              </button>
+            </div>
+          )}
           <ol>
             {headings.map((heading, index) => (
               <li>
@@ -109,7 +122,9 @@ const { headings } = Astro.props;
   function dockMenus() {
     if (window.innerWidth >= 768) return;
     document
-      .querySelectorAll<HTMLDetailsElement>(".journal-chapter-mobile")
+      .querySelectorAll<HTMLDetailsElement>(
+        ".journal-chapter-mobile:not(.journal-chapter-mobile--inline)"
+      )
       .forEach(menu => {
         const bounds = menu.getBoundingClientRect();
         dock(menu, {
@@ -139,7 +154,7 @@ const { headings } = Astro.props;
       return;
     if (!(event.target instanceof Element)) return;
     const summary = event.target.closest<HTMLElement>(
-      ".journal-chapter-mobile summary"
+      ".journal-chapter-mobile:not(.journal-chapter-mobile--inline) summary"
     );
     const menu = summary?.closest("details");
     if (!summary || !(menu instanceof HTMLDetailsElement)) return;

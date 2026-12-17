@@ -1,0 +1,283 @@
+---
+import type { CollectionEntry } from "astro:content";
+import WorkCover from "./WorkCover.astro";
+import { SITE } from "@/config";
+import { useTranslations } from "@/i18n";
+import { getPath } from "@/utils/getPath";
+import { publicationDay } from "@/utils/contentDates";
+import { buildShelf, shelfCredit } from "./shelf";
+
+interface Props {
+  posts: CollectionEntry<"blog">[];
+  section: "books" | "media";
+  groupedByYear?: boolean;
+}
+
+const { posts, section, groupedByYear } = Astro.props;
+const t = useTranslations(SITE.lang);
+const labels = t.pages.blogSections;
+const items = buildShelf(posts, section);
+const groups = [
+  { kind: "book", label: labels.books },
+  { kind: "screen", label: labels.screen },
+  { kind: "audio", label: labels.audio },
+]
+  .map(group => ({
+    ...group,
+    works: items.filter(item => item.work.kind === group.kind),
+  }))
+  .filter(group => group.works.length);
+---
+
+<div class:list={["shelves", { "shelves--split": groups.length > 1 }]}>
+  {
+    groups.map(({ kind, label, works }) => (
+      <section class:list={["shelf", "shelf--" + kind]} aria-label={label}>
+        {section === "media" && <h2>{label}</h2>}
+        <ul class="shelf-list">
+          {works.map(({ work, cover, entries }, index) => {
+            const { post } = entries[0];
+            const Heading = section === "books" && !groupedByYear ? "h2" : "h3";
+            const album = work.kind === "audio" && work.albumKey;
+            const href = getPath(post.id, post.filePath);
+            return (
+              <li>
+                <a class="work" href={href} data-astro-prefetch="hover">
+                  <WorkCover
+                    {cover}
+                    title={work.title}
+                    album={work.kind === "audio"}
+                    sizes="(min-width: 68rem) 178px, (min-width: 60rem) 18vw, (min-width: 40rem) 22vw, 46vw"
+                    loading={index < 2 ? "eager" : "lazy"}
+                  />
+                  <div class="caption">
+                    <Heading title={work.title}>{work.title}</Heading>
+                    <p class="credits">
+                      {work.byline && (
+                        <span title={work.byline}>
+                          {work.kind === "book"
+                            ? shelfCredit(work.byline)
+                            : work.byline}
+                        </span>
+                      )}
+                      {work.year && <span>{work.year}</span>}
+                      {!work.byline && !work.year && (
+                        <time datetime={post.data.published.toISOString()}>
+                          {t.post.publishedAt}{" "}
+                          {publicationDay(
+                            post.data.published,
+                            post.data.timezone
+                          )}
+                        </time>
+                      )}
+                    </p>
+                    {work.kind !== "book" && !album && work.review && (
+                      <p class="review">{work.review}</p>
+                    )}
+                    {album && <span class="sr-only">{entries[0].label}</span>}
+                  </div>
+                </a>
+                {album && (
+                  <ul class="album-links" aria-label={work.title}>
+                    {entries.map(({ post: note, label: entryLabel }) => (
+                      <li>
+                        <a
+                          href={getPath(note.id, note.filePath)}
+                          data-astro-prefetch="hover"
+                        >
+                          <span>{entryLabel}</span>
+                          <time datetime={note.data.published.toISOString()}>
+                            {publicationDay(
+                              note.data.published,
+                              note.data.timezone
+                            )}
+                          </time>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .shelves {
+    --columns: 2;
+    --gutter: clamp(1rem, 3vw, 2.25rem);
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .shelf {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .shelf > h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .shelf-list {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 3rem) var(--gutter);
+  }
+
+  .shelf-list li {
+    min-width: 0;
+  }
+
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    color: var(--heading);
+    text-decoration: none;
+  }
+
+  .caption :is(h2, h3) {
+    line-height: 1.45;
+    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .credits,
+  .review {
+    display: flex;
+    align-items: baseline;
+    margin-top: 0.375rem;
+    font: 0.8125rem / 1.65 var(--font-sans);
+    color: var(--foreground-muted);
+  }
+
+  .caption {
+    min-width: 0;
+  }
+
+  .credits span:first-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .credits span + span {
+    flex: none;
+  }
+
+  .credits span + span::before {
+    content: "·";
+    margin-inline: 0.4em;
+  }
+
+  .shelf--book .caption {
+    text-align: center;
+  }
+
+  .shelf--book .caption :is(h2, h3) {
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+  }
+
+  .shelf--book .credits {
+    justify-content: center;
+  }
+
+  .album-links a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-block: 0.65rem;
+    min-height: 44px;
+    border-top: 1px solid var(--border);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .album-links time {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    color: var(--foreground-muted);
+  }
+
+  .work:is(:hover, :focus-visible) :is(h2, h3),
+  .album-links a:is(:hover, :focus-visible) {
+    color: var(--accent-strong);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .shelf a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 5px;
+  }
+
+  .shelf--audio .shelf-list > li:has(.album-links) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: start;
+  }
+
+  .album-links {
+    grid-column: 2 / -1;
+    min-width: 0;
+  }
+
+  @media (min-width: 40rem) {
+    .shelves {
+      --columns: 4;
+    }
+
+    .shelves--split {
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+
+    .shelves--split .shelf {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: span 2;
+      align-content: start;
+    }
+
+    .shelves--split .shelf--audio {
+      grid-column: 3 / -1;
+    }
+
+    .shelves--split .shelf > * {
+      grid-column: 1 / -1;
+    }
+
+    .shelves--split .shelf-list {
+      grid-template-columns: subgrid;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .shelves {
+      --columns: 5;
+    }
+  }
+
+  @media (width < 60rem) {
+    .album-links a {
+      flex-direction: column;
+      align-items: start;
+      gap: 0;
+    }
+
+    .album-links time {
+      font-size: 0.75rem;
+    }
+  }
+</style>

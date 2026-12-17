@@ -13,54 +13,30 @@
 }
 
 [data-content-kind="film"],
-[data-content-kind="movie"] {
-  --page-accent: #be123c;
-  --page-accent-soft: color-mix(in oklab, #be123c 14%, transparent);
-  --page-surface: color-mix(in oklab, #be123c 4%, var(--surface));
+[data-content-kind="movie"],
+[data-content-kind="tv"],
+[data-content-kind="music"],
+[data-content-kind="media"] {
+  --page-accent: #796078;
 }
 
+[data-content-kind="reading"],
 [data-content-kind="book"] {
-  --page-accent: #92400e;
-  --page-accent-soft: color-mix(in oklab, #92400e 14%, transparent);
-  --page-surface: color-mix(in oklab, #92400e 4%, var(--surface));
-}
-
-[data-content-kind="music"] {
-  --page-accent: #0f766e;
-  --page-accent-soft: color-mix(in oklab, #0f766e 14%, transparent);
-  --page-surface: color-mix(in oklab, #0f766e 4%, var(--surface));
+  --page-accent: #95633a;
 }
 
 [data-content-kind="travel"] {
-  --page-accent: #0f766e;
-  --page-accent-soft: color-mix(in oklab, #0f766e 14%, transparent);
-  --page-surface: color-mix(in oklab, #0f766e 4%, var(--surface));
+  --page-accent: #52745d;
 }
 
 [data-content-kind="tech"],
 [data-content-kind="technical"] {
-  --page-accent: #2563eb;
-  --page-accent-soft: color-mix(in oklab, #2563eb 14%, transparent);
-  --page-surface: color-mix(in oklab, #2563eb 4%, var(--surface));
-}
-
-[data-content-kind="reading"] {
-  --page-accent: #a16207;
-  --page-accent-soft: color-mix(in oklab, #a16207 14%, transparent);
-  --page-surface: color-mix(in oklab, #a16207 4%, var(--surface));
-}
-
-[data-content-kind="media"] {
-  --page-accent: #6f72a5;
-  --page-accent-soft: color-mix(in oklab, #6f72a5 14%, transparent);
-  --page-surface: color-mix(in oklab, #6f72a5 4%, var(--surface));
-}
-
-[data-content-kind="image"],
-[data-content-kind="featured"] {
   --page-accent: var(--accent);
-  --page-accent-soft: var(--accent-soft);
-  --page-surface: var(--surface);
+}
+
+[data-content-kind]:not([data-content-kind="default"]) {
+  --page-accent-soft: color-mix(in oklab, var(--page-accent) 12%, transparent);
+  --page-surface: color-mix(in oklab, var(--page-accent) 4%, var(--surface));
 }
 
 .content-theme-accent {

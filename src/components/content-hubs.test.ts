@@ -23,7 +23,7 @@ describe("content hub presentation contracts", () => {
   it("keeps the wiki browse-first without repeating concept descriptions", () => {
     const source = read("src/pages/wiki/index.astro");
 
-    expect(source.indexOf('class="wiki-domains"')).toBeLessThan(
+    expect(source.indexOf('class="wiki-domains section-nav"')).toBeLessThan(
       source.indexOf('class="wiki-explorer"')
     );
     expect(source).toContain("wiki-directory-list");
@@ -37,7 +37,7 @@ describe("content hub presentation contracts", () => {
     expect(source).not.toContain("<span>{item.description}</span>");
     expect(source).not.toContain("wiki-recommendations");
     expect(source).not.toContain("domain.description");
-    expect(source).toContain("max-w-app");
+    expect(source).toContain("publication-shell");
   });
 
   it("lets short home fragments keep their natural height", () => {
@@ -50,35 +50,66 @@ describe("content hub presentation contracts", () => {
     expect(homeEditorial).toMatch(
       /\.home-notes-grid\s*\{[^}]*align-items: start/s
     );
-    expect(fragmentCard).toContain("line-clamp-3");
+    expect(fragmentCard).toContain("note-excerpt truncate");
     expect(fragmentCard).toContain("focus-visible:outline-2");
-    expect(fragmentCard).toContain("note-meta");
+    expect(fragmentCard).toContain("note-date");
+    expect(fragmentCard).not.toContain("note-thumbnail");
     expect(fragmentCard).not.toContain("hover:border-accent/55");
     expect(fragmentCard).not.toContain("shadow-sm");
     expect(fragmentCard.split("---")[1]).not.toMatch(/\bindex\??\s*:/);
-    expect(homeEditorial).toContain('presentation="featured"');
+    expect(homeEditorial).toContain('variant="lead"');
     expect(homeEditorial).toContain('href={withBase("/notes")}');
     expect(homeEditorial).toContain("日常手记");
     expect(homeEditorial).not.toContain("fragments.map((preview, index)");
   });
 
-  it("does not widen the existing content hubs", () => {
-    expect(read("src/layouts/Main.astro")).toContain("max-w-app");
-    expect(read("src/pages/wiki/index.astro")).toContain("max-w-app");
-    expect(read("src/pages/index.astro")).toContain("max-w-app");
+  it("aligns the footer with browsing pages while keeping reading widths", () => {
+    for (const file of [
+      "src/components/Footer.astro",
+      "src/layouts/Main.astro",
+      "src/pages/wiki/index.astro",
+      "src/pages/index.astro",
+    ]) {
+      expect(read(file)).toContain("publication-shell");
+    }
+    for (const file of [
+      "src/layouts/PostDetails.astro",
+      "src/pages/notes/index.astro",
+      "src/pages/notes/[...page].astro",
+    ]) {
+      const main = read(file).split("<main")[1].split(">")[0];
+      expect(main).toMatch(/\bw-full\b/);
+      expect(main).toMatch(/\bmax-w-app\b/);
+      expect(main).toMatch(/\bpx-4\b/);
+      expect(main).not.toContain("publication-shell");
+    }
+    expect(read("src/layouts/WikiDetails.astro")).toContain("max-w-app");
   });
 
-  it("uses the vibrant palette for editorial decoration", () => {
-    const tokens = read("src/styles/design-tokens.css");
-    const pageIntro = tokens.slice(
-      tokens.indexOf(".page-intro::before"),
-      tokens.indexOf(".page-title")
+  it("shares the page heading and one tab layout across sections", () => {
+    const blog = read("src/layouts/BlogIndex.astro");
+    for (const file of [
+      "src/layouts/Main.astro",
+      "src/pages/notes/index.astro",
+      "src/pages/notes/[...page].astro",
+      "src/pages/wiki/index.astro",
+    ]) {
+      expect(read(file)).toContain("<ArchiveHero");
+    }
+    expect(blog).toContain("<BlogSectionNav");
+    expect(read("src/components/post-list/BlogSectionNav.astro")).toContain(
+      'class="section-links"'
     );
+    expect(blog).not.toContain("blog-section-nav--gallery");
+    expect(read("src/pages/index.astro")).not.toContain("padding-inline:");
+  });
 
-    expect(tokens).toContain("--vibrant-text-gradient");
-    expect(tokens).toContain("--vibrant-rail-gradient");
-    expect(pageIntro).toContain("var(--vibrant-rail-gradient)");
-    expect(pageIntro).toContain("color: var(--accent-strong)");
+  it("uses quiet, readable accents for titles and dates", () => {
+    const tokens = read("src/styles/design-tokens.css");
+    expect(tokens).toContain("--accent: #3d6b7f");
+    expect(tokens).toContain("color: var(--heading)");
+    expect(tokens).not.toContain("--vibrant-");
+    expect(tokens).not.toContain(".page-intro::before");
   });
 
   it("keeps latest-article feedback quiet and avoids claiming editorial selection", () => {

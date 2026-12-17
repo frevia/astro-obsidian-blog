@@ -4,13 +4,13 @@ import { tplStr, useTranslations } from "./index";
 
 describe("i18n", () => {
   it("returns the requested locale", () => {
-    expect(useTranslations("zh-CN").nav.posts).toBe("文章");
+    expect(useTranslations("zh-CN").nav.posts).toBe("博客");
     expect(useTranslations("zh-CN").notFound.goHome).toBe("返回首页");
   });
 
   it("matches BCP47 locale casing insensitively", () => {
-    expect(useTranslations("zh-cn").nav.posts).toBe("文章");
-    expect(useTranslations("ZH-cn").nav.posts).toBe("文章");
+    expect(useTranslations("zh-cn").nav.posts).toBe("博客");
+    expect(useTranslations("ZH-cn").nav.posts).toBe("博客");
   });
 
   it("falls back to English for unknown locales", () => {

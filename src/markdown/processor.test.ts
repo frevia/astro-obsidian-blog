@@ -32,6 +32,32 @@ const postFixtureUrl = new URL(
 );
 
 describe("processor contract", () => {
+  it.each([
+    ["book", "开篇提问。\n\n给出**答案**。\n\n第三段。", "p p article p"],
+    ["movie", "开篇。\n\n第二段。", "article p p"],
+    ["book", "开篇。\n\n## 第一章\n\n正文。", "article p h2 p"],
+    ["book", "## 第一章\n\n正文。", "article h2 p"],
+  ])(
+    "places the opening %s card according to the lead %s",
+    async (type, body, order) => {
+      const card = ["~~~card-" + type, "title: 作品", "~~~"].join("\n");
+      const rendered = await markdownToHtml(card + "\n\n" + body, {
+        features: markdownFeatures,
+        mdastPlugins: pageMdastPlugins,
+        hastPlugins: pageHastPlugins,
+      });
+      const $ = load(rendered.html);
+      expect(
+        $("body")
+          .children()
+          .toArray()
+          .map(el => el.name)
+          .join(" ")
+      ).toBe(order);
+      expect($(".media-card__title").text()).toContain("作品");
+    }
+  );
+
   it("renders native callout disclosures with independent default states", async () => {
     const result = await markdownToHtml(
       "> [!note]- 收起\n> 隐藏正文\n\n> [!tip]+ 展开\n> **保留格式**\n\n> [!warning]-\n> 无标题正文\n\n> [!info] 普通\n> 普通正文",

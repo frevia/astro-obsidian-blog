@@ -1,0 +1,57 @@
+---
+import { SITE } from "@/config";
+import { useTranslations } from "@/i18n";
+import { BLOG_SECTIONS, type BlogSection } from "@/utils/blogSection";
+import { withBase } from "@/utils/withBase";
+
+interface Props {
+  active?: BlogSection | "tags";
+}
+const { active: section } = Astro.props;
+const t = useTranslations(SITE.lang);
+const sectionLinks = [
+  { href: "/posts", label: t.pages.blogSections.all, active: !section },
+  ...BLOG_SECTIONS.map(key => ({
+    href: `/posts/sections/${key}/`,
+    label: t.pages.blogSections[key],
+    active: section === key,
+  })),
+];
+---
+
+<nav
+  class="section-nav blog-section-nav"
+  aria-label={t.pages.blogSections.label}
+>
+  <ul class="section-links">
+    {
+      sectionLinks.map(({ href, label, active }) => (
+        <li>
+          <a href={withBase(href)} aria-current={active ? "page" : undefined}>
+            {label}
+          </a>
+        </li>
+      ))
+    }
+    <li>
+      <a
+        class="blog-tags-link"
+        aria-current={section === "tags" ? "page" : undefined}
+        href={withBase("/tags")}
+      >
+        {t.pages.tagsCloudSystem}
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<style>
+  .section-links li:last-child {
+    margin-inline-start: auto;
+    margin-inline-end: -0.375rem;
+  }
+
+  .section-links .blog-tags-link {
+    color: var(--accent-strong);
+  }
+</style>

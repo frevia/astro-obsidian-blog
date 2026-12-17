@@ -1,30 +1,32 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 
 const source = readFileSync("src/components/home/HomeEditorial.astro", "utf-8");
 const home = readFileSync("src/pages/index.astro", "utf-8");
 
-describe("home knowledge highlights", () => {
-  it("keeps selected concepts concise and consistent with home cards", () => {
-    expect(source).toContain("wikiHighlights?: WikiCatalogItem[]");
-    expect(source).toContain("wikiHighlights = []");
-    expect(source).toContain("wikiHighlights.length > 0");
-    expect(source).toContain("wikiHighlights.map(item");
-    expect(source).toContain('id="home-wiki-heading"');
-    expect(source).toContain("home-wiki-link");
-    expect(source).toContain("{item.domain.label}");
-    expect(source).toContain("title={item.title}");
-    expect(source).not.toContain("item.description");
-    expect(source).not.toContain("item.relations");
-    expect(source).not.toContain("home-wiki-lead");
-    expect(source).not.toContain("home-intro");
-  });
+it("keeps the homepage reading order on desktop and mobile", () => {
+  const feature = source.indexOf('class="home-section home-feature"');
+  const highlights = source.indexOf('id="home-highlights-heading"');
+  const recent = source.indexOf('id="home-recent-heading"');
+  const notes = source.indexOf('id="home-notes-heading"');
+  const sections = source.indexOf('class="home-section-index"');
+  const footprint = source.indexOf('<slot name="footprint"');
 
-  it("provides the full wiki entry point and passes selected concepts from home", () => {
-    expect(source).toContain('href={withBase("/wiki")}');
-    expect(source).toContain("浏览全部知识");
-    expect(home).toContain("buildWikiCatalog");
-    expect(home).toContain("selectWikiHighlights");
-    expect(home).toContain("{wikiHighlights}");
-  });
+  expect(feature).toBeGreaterThan(-1);
+  expect(feature).toBeLessThan(recent);
+  expect(recent).toBeLessThan(highlights);
+  expect(highlights).toBeLessThan(sections);
+  expect(sections).toBeLessThan(notes);
+  expect(notes).toBeLessThan(footprint);
+  expect(source).toContain('variant="update"');
+  expect(source).toContain("栏目选读");
+  expect(source).toContain("最近更新");
+});
+
+it("leaves knowledge browsing in the site navigation", () => {
+  expect(home).not.toContain('getCollection("wiki")');
+  expect(source).not.toContain("wikiHighlights");
+  expect(readFileSync("src/components/Header.astro", "utf-8")).toContain(
+    "/wiki"
+  );
 });

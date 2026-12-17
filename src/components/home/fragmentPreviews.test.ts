@@ -19,6 +19,25 @@ describe("buildFragmentPreviews", () => {
     ]);
   });
 
+  it("shows one short sentence or a capped excerpt on the homepage", () => {
+    const longText = "字".repeat(39) + "🌱后续内容";
+    const previews = buildFragmentPreviews([
+      {
+        date: "2026-10-10",
+        timeBlocks: [
+          { time: "14:00", text: "<p>雨停了。</p><p>下午出门。</p>" },
+          { time: "13:00", text: longText },
+          { time: "12:00", text: "随手记" },
+        ],
+      },
+    ]);
+    expect(previews.map(item => item.excerpt)).toEqual([
+      "雨停了。",
+      "字".repeat(39) + "🌱…",
+      "随手记",
+    ]);
+  });
+
   it("selects content-aware previews in source order", () => {
     const previews = buildFragmentPreviews(
       [

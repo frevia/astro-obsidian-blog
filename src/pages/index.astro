@@ -1,6 +1,7 @@
 ---
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
+import DateDisplay from "@/components/DateDisplay.astro";
 import { SITE } from "@/config";
 import Layout from "@/layouts/Layout.astro";
 import { getCollection } from "astro:content";
@@ -9,15 +10,11 @@ import HomeFootprint from "@/components/home/HomeFootprint.astro";
 import HomeEditorial from "@/components/home/HomeEditorial.astro";
 import { buildFragmentPreviews } from "@/components/home/fragmentPreviews";
 import getSortedPosts from "@/utils/getSortedPosts";
-import { toPlaceRecords } from "@/utils/footprintPlaces";
-import { buildWikiCatalog, selectWikiHighlights } from "@/utils/wikiCatalog";
-import { getWikiTitle } from "@/utils/wikiPath";
-import { buildWikilinkGraph } from "@/utils/wikilinkGraph";
+import { selectHomePosts } from "@/components/home/selectHomePosts";
 
-const [diaryEntries, blogPosts, wikiEntries] = await Promise.all([
+const [diaryEntries, blogPosts] = await Promise.all([
   getCollection("diary"),
   getCollection("blog"),
-  getCollection("wiki"),
 ]);
 
 // 按文件名（日期）排序，最新的在前
@@ -33,22 +30,10 @@ const initialEntries = sortedEntries.slice(0, 5);
 const initialParsedEntries = await Promise.all(
   initialEntries.map(entry => parseEntry(entry))
 );
-const featuredPost = getSortedPosts(blogPosts).find(
-  post => !post.data.tags.includes("旅行") && toPlaceRecords(post).length === 0
-);
-const fragmentPreviews = buildFragmentPreviews(initialParsedEntries, 3);
-const wikiGraphEntries = wikiEntries.map(entry => ({
-  id: entry.id,
-  filePath: entry.filePath,
-  body: entry.body,
-  data: { title: getWikiTitle(entry), slug: entry.data.title },
-  routePrefix: "/wiki" as const,
-}));
-const wikiGraph = buildWikilinkGraph(wikiGraphEntries);
-const wikiHighlights = selectWikiHighlights(
-  buildWikiCatalog(wikiEntries, wikiGraph),
-  3
-);
+const publishedPosts = getSortedPosts(blogPosts);
+const { featuredPost, recentPosts, highlightedPosts, footprintCandidates } =
+  selectHomePosts(publishedPosts);
+const fragmentPreviews = buildFragmentPreviews(initialParsedEntries, 2);
 ---
 
 <Layout title={SITE.title}>
@@ -60,22 +45,19 @@ const wikiHighlights = selectWikiHighlights(
     data-pagefind-ignore
     role="main"
     aria-label="首页主要内容"
-    class="page-shell mx-auto mt-6 w-full max-w-app min-w-0 px-4 pb-8"
+    class="page-shell publication-shell mt-6 min-w-0 pb-8 before:content-none"
   >
-    <a
-      href="#home-editorial-heading"
-      class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded focus:bg-skin-accent focus:px-4 focus:py-2 focus:text-skin-inverted focus:no-underline"
-    >
-      跳转到主要内容
-    </a>
-
     <HomeEditorial
       {featuredPost}
+      {highlightedPosts}
+      {recentPosts}
       fragments={fragmentPreviews}
-      {wikiHighlights}
-    />
-    <HomeFootprint posts={blogPosts} />
+    >
+      <HomeFootprint slot="footprint" posts={footprintCandidates} />
+    </HomeEditorial>
   </main>
 
-  <Footer />
+  <Footer>
+    {SITE.showCalendar && <DateDisplay slot="utilities" />}
+  </Footer>
 </Layout>

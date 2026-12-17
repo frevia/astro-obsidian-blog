@@ -1,0 +1,25 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import { SITE } from "@/config";
+import BlogIndex from "@/layouts/BlogIndex.astro";
+import { BLOG_SECTIONS, getBlogSection } from "@/utils/blogSection";
+import getSortedPosts from "@/utils/getSortedPosts";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = getSortedPosts(await getCollection("blog"));
+  const sections = Map.groupBy(posts, getBlogSection);
+
+  return BLOG_SECTIONS.flatMap(section =>
+    paginate(sections.get(section) ?? [], {
+      params: { section },
+      props: { section },
+      pageSize: SITE.postPerPage,
+    })
+  );
+}) satisfies GetStaticPaths;
+
+const { page, section } = Astro.props;
+---
+
+<BlogIndex {page} {section} />

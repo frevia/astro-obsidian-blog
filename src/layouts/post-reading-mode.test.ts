@@ -22,6 +22,7 @@ describe("post reading mode", () => {
     expect(content).toContain("getArticleAccentStyle");
     expect(content).toContain('"article-page page-shell mx-auto');
     expect(content).toContain("<ArticleHero");
+    expect(content).toMatch(/<ArticleHero\s[^>]*\bframed\s/);
     expect(content).toContain("<ReadingNavigation");
     expect(content).toContain("hasReadingNavigation && (");
     expect(content).toContain("outgoing={outgoingWikilinks}");
@@ -30,6 +31,9 @@ describe("post reading mode", () => {
     );
     expect(content).not.toContain("<WikilinkPanel");
     expect(content).toContain('class="article-reading-body js-toc-content');
+    expect(content).toContain('class="article-breadcrumbs"');
+    expect(content).toContain("withBase(`/posts/sections/${section}/`)");
+    expect(content).not.toContain("<BackButton");
   });
 
   it("keeps transition names deterministic and distinct for title and cover", () => {
@@ -63,7 +67,8 @@ describe("post reading mode", () => {
     expect(styles).toMatch(
       /@media \(min-width: 1024px\)[\s\S]*?\.article-reading-body\s*\{[\s\S]*?width:\s*100%;[\s\S]*?max-width:\s*none;/
     );
-    expect(styles).not.toContain("max-width: 44rem");
+    expect(source()).toMatch(/"article-page page-shell [^"\n]*\bmax-w-app\b/);
+    expect(styles).toContain("line-height: 1.9");
     expect(styles).not.toContain(legacyRailClass);
   });
 });

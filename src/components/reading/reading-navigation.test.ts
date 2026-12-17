@@ -9,7 +9,7 @@ const behavior = () =>
 const styles = () => readFileSync("src/styles/reading-navigation.css", "utf-8");
 
 describe("shared reading navigation", () => {
-  it("marks a short final section active at the bottom of the page", () => {
+  it("tracks anchor offsets and short final sections at the bottom of the page", () => {
     const source = behavior();
     const selection = source.slice(
       source.indexOf("  const updateActiveLink = () => {"),
@@ -26,7 +26,11 @@ describe("shared reading navigation", () => {
         getElementById: () => null,
         documentElement: { scrollHeight: 1450 },
       },
-      view: { scrollY: 600, innerHeight: 600 },
+      view: {
+        scrollY: 600,
+        innerHeight: 600,
+        getComputedStyle: () => ({ scrollMarginTop: "80px" }),
+      },
     };
     const run = () =>
       runInNewContext(
@@ -34,6 +38,10 @@ describe("shared reading navigation", () => {
         { ...context }
       );
     expect(run()).toBe(headings[0]);
+    // A dated heading can sit lower than the header after following its link.
+    context.view.getComputedStyle = () => ({ scrollMarginTop: "150px" });
+    expect(run()).toBe(headings[1]);
+    context.view.getComputedStyle = () => ({ scrollMarginTop: "80px" });
     context.view.scrollY = 850;
     expect(run()).toBe(headings[1]);
   });

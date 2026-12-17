@@ -25,6 +25,21 @@ describe("owned font sources", () => {
     );
   });
 
+  it("uses the same local font for navigation, search and reading", () => {
+    const styles = readFileSync("src/styles/global.css", "utf8");
+    expect(styles).toMatch(/--font-site:\s*"LXGW WenKai"/);
+    expect(styles).toContain("--font-sans: var(--font-site)");
+    expect(styles).toContain("--font-serif: var(--font-site)");
+    expect(readFileSync("src/pages/search.astro", "utf8")).toContain(
+      "--pf-font: var(--font-site)"
+    );
+    for (const file of ["global", "article-reading", "reading-navigation"]) {
+      expect(readFileSync(`src/styles/${file}.css`, "utf8")).not.toMatch(
+        /font-family:\s*var\(--font-(noto|mono)/
+      );
+    }
+  });
+
   it("does not preload all Astro page font shards from Layout", () => {
     const layout = readFileSync("src/layouts/Layout.astro", "utf8");
 

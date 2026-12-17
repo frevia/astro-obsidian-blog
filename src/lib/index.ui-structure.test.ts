@@ -59,6 +59,9 @@ describe("neighbor and about page presentation", () => {
     const aboutCss = readFileSync("src/styles/about-page.css", "utf-8");
 
     expect(about).toContain('class="about-page');
+    expect(aboutPage).toContain('<h1 id="about-story-title">');
+    expect(about).toContain('href="#about-comments"');
+    expect(about).toContain('id="about-comments"');
     expect(about).toContain("about-hero");
     expect(about).toContain('class="about-hero-image"');
     expect(about).toContain('from "astro:assets"');

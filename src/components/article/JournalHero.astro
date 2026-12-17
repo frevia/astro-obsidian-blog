@@ -9,7 +9,6 @@ export interface Props {
   eventEndDate?: string;
   timezone?: string;
   titleTransitionName: string;
-  category: string;
   readingMinutes: number;
 }
 
@@ -18,7 +17,8 @@ const { titleTransitionName } = Astro.props;
 
 <ArticleHero
   {...Astro.props}
-  categoryInContext
+  journal
+  framed
   showMedia={false}
   coverTransitionName={`${titleTransitionName}-cover`}
 >

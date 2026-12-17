@@ -10,23 +10,20 @@ describe("editorial home and post list contracts", () => {
     const index = source("pages/index.astro");
 
     expect(index).toContain("<HomeEditorial");
-    expect(index).toContain("buildFragmentPreviews(initialParsedEntries, 3)");
+    expect(index).toContain("buildFragmentPreviews(initialParsedEntries, 2)");
     expect(index).not.toContain("<DiaryFeed");
     expect(index).not.toContain("<DiaryLoadMore");
     expect(index).not.toContain("client:");
     expect(index).not.toContain("<DiaryTimeline");
   });
 
-  it("excludes travel and footprint posts from the recent article selection", () => {
+  it("uses the shared selection for the lead, updates, picks and footprint", () => {
     const index = source("pages/index.astro");
-    const selection =
-      index.match(
-        /const featuredPost = getSortedPosts\(blogPosts\)\.find\(([\s\S]*?)\n\);/
-      )?.[1] ?? "";
-
-    expect(selection).toContain('!post.data.tags.includes("旅行")');
-    expect(selection).toContain("toPlaceRecords(post).length === 0");
-    expect(index).toContain("<HomeFootprint posts={blogPosts} />");
+    const editorialHome = source("components/home/HomeEditorial.astro");
+    expect(index).toContain("selectHomePosts(publishedPosts)");
+    expect(index).toContain("posts={footprintCandidates}");
+    expect(editorialHome).toContain('variant="lead"');
+    expect(editorialHome).toContain('variant="recent"');
   });
 
   it("moves the full Notes feed and pagination island to /notes", () => {
@@ -61,30 +58,111 @@ describe("editorial home and post list contracts", () => {
   it("keeps post sorting, pagination and a zero-JS editorial list", () => {
     const posts = source("pages/posts/[...page].astro");
 
+    const sections = source("pages/posts/sections/[section]/[...page].astro");
+    const blogIndex = source("layouts/BlogIndex.astro");
+
     expect(posts).toContain("paginate(getSortedPosts(posts)");
-    expect(posts).toContain("pageSize: SITE.postPerPage");
-    expect(posts).toContain("<EditorialYear");
-    expect(posts).toContain("<Pagination {page} />");
-    expect(posts).toContain("const DEFAULT_VISIBLE_TAGS = 4;");
-    expect(posts).toContain('href={withBase("/tags")}');
-    expect(posts).not.toContain("<details");
-    expect(posts).not.toMatch(/client:(?:load|idle|visible|media|only)/);
+    expect(sections).toContain('getSortedPosts(await getCollection("blog"))');
+    for (const route of [posts, sections]) {
+      expect(route).toContain("pageSize: SITE.postPerPage");
+      expect(route).toContain("<BlogIndex");
+    }
+    expect(blogIndex).toContain("<EditorialYear");
+    expect(blogIndex).toContain("<Pagination {page} />");
+    expect(blogIndex).toContain("<BlogSectionNav");
+    expect(source("components/post-list/BlogSectionNav.astro")).toContain(
+      'href={withBase("/tags")}'
+    );
+    expect(blogIndex).not.toMatch(/client:(?:load|idle|visible|media|only)/);
   });
 
-  it("uses uniform compact cards and a single-column editorial sequence per year", () => {
-    const editorialYear = source("components/post-list/EditorialYear.astro");
+  it("lists all posts in publication order with section labels and optional covers", () => {
+    const index = source("layouts/BlogIndex.astro");
+    const feed = index
+      .split("!section && !tag ? (")[1]
+      .split('section === "books"')[0];
+    expect(feed).toContain("page.data.map(post");
+    expect(feed).toContain('variant="feed"');
+    expect(feed).toContain("blogSections[getBlogSection(post)]");
+    expect(feed).not.toContain("EditorialYear");
+    const item = source("components/post-list/PostBrowseItem.astro");
+    expect(item).toMatch(
+      /const useCover =[^;]*variant === "feed"[^;]*Boolean\(cover\)/
+    );
+    const coverStart = item.search(/useCover\s*&&\s*cover\s*&&/);
+    expect(coverStart).toBeGreaterThan(-1);
+    expect(coverStart).toBeLessThan(item.indexOf('class="browse-copy"'));
+    const styles = item.slice(
+      item.indexOf(".browse-item--feed + .browse-item--feed"),
+      item.indexOf(".browse-item--text {")
+    );
+    expect(styles).toContain("8.5rem minmax(0, 1fr)");
+    expect(styles).toContain("4.5rem minmax(0, 1fr)");
+    expect(styles).not.toContain("grid-area:");
+    expect(styles).not.toContain("order: -1");
+    expect(styles).toContain(".browse-item--feed + .browse-item--feed");
+    expect(styles).toContain("border-top: 1px solid var(--border)");
+    expect(styles).not.toContain("border-radius: var(--radius-card)");
+    expect(styles).toContain(".browse-link:is(:hover, :focus-visible)");
+    const copy = item.split('class="browse-copy"')[1].split("</div>")[0];
+    expect(copy.indexOf("<Heading>")).toBeLessThan(
+      copy.indexOf("browse-description")
+    );
+    expect(copy.indexOf("browse-description")).toBeLessThan(
+      copy.indexOf("browse-meta")
+    );
+    const meta = copy.split('class="browse-meta"')[1];
+    expect(meta.indexOf("<time")).toBeLessThan(meta.indexOf("<span>{topic}"));
+  });
 
-    expect(editorialYear).toContain('presentation="editorial"');
-    expect(editorialYear).not.toContain("mediaAlign=");
-    expect(editorialYear).toContain('class="flex min-w-0 flex-col gap-4"');
-    expect(editorialYear).not.toContain('class="grid');
+  it("uses one cover frame across book and media lists, including albums", () => {
+    const item = source("components/post-list/PostBrowseItem.astro");
+    const shelf = source("components/post-list/WorkShelf.astro");
+    const frame = source("components/post-list/WorkCover.astro");
+
+    expect(item).toContain('section === "books" || section === "media"');
+    expect(item).toContain("<WorkCover");
+    expect(shelf).toContain("<WorkCover");
+    expect(shelf).toContain('album={work.kind === "audio"}');
+    expect(shelf).toContain("grid-template-columns: subgrid");
+    expect(frame).toContain("aspect-ratio: 7 / 10");
+    expect(frame).toMatch(
+      /\.work-cover :global\(\.work-art\)[^}]*width: 100%;[^}]*height: 100%;[^}]*object-fit: cover;/
+    );
+    expect(frame).toMatch(
+      /\.album :global\(\.work-art\)[^}]*object-fit: contain;/
+    );
+  });
+
+  it("uses a text list for articles and cover grids for the visual sections", () => {
+    const editorialYear = source("components/post-list/EditorialYear.astro");
+    const blogIndex = source("layouts/BlogIndex.astro");
+    const item = source("components/post-list/PostBrowseItem.astro");
+
+    expect(editorialYear).toContain('variant="text"');
+    const coverCondition = item.split("const useCover =")[1].split(";")[0];
+    expect(coverCondition).toContain('variant === "lead"');
+    expect(coverCondition).toContain('variant === "recent"');
+    expect(coverCondition).not.toContain('variant === "text"');
+    expect(blogIndex).toMatch(
+      /<WorkShelf\s+posts=\{postsByYear\[year\]\}\s+section="books"/
+    );
+    expect(blogIndex).toContain('<WorkShelf posts={page.data} section="media"');
+    expect(blogIndex).toContain('<PostBrowseItem {post} variant="travel"');
+    expect(blogIndex).toContain('href={withBase("/footprint")}');
+    expect(blogIndex).toContain("<TravelPhotos {post} />");
+    expect(item).not.toContain("browse-link--vertical-photo");
+    expect(item).toContain("travelDate(event)");
+    expect(item).toContain("formatEventPeriod(event)");
   });
 
   it("keeps tag results on the same compact presentation", () => {
     const tagPage = source("pages/posts/[tag]/[...page].astro");
-    expect(tagPage).toContain('presentation="editorial"');
+    expect(source("pages/tags/index.astro")).toContain(
+      '<BlogSectionNav active="tags"'
+    );
     expect(tagPage).toContain("pageSize: SITE.postPerPage");
-    expect(tagPage).toContain("<Pagination {page} />");
+    expect(tagPage).toContain("<BlogIndex {page}");
   });
 
   it("publishes content and view-transition hooks on shared cards", () => {

@@ -4,16 +4,19 @@ import { getEventPeriod, formatEventPeriod } from "@/utils/contentDates";
 interface Props {
   eventDate?: string;
   eventEndDate?: string;
+  visit?: boolean;
 }
 
-const { eventDate, eventEndDate } = Astro.props;
+const { eventDate, eventEndDate, visit = false } = Astro.props;
 const period = getEventPeriod({ eventDate, eventEndDate });
 ---
 
 {
   period && (
     <p class="article-event-date">
-      <span>发生于</span> {formatEventPeriod(period)}
+      {!visit && <span>发生于 </span>}
+      {formatEventPeriod(period)}
+      {visit && "到访"}
     </p>
   )
 }

@@ -45,8 +45,18 @@ const stripHtml = (value: string): string =>
     .replace(/\s+/g, " ")
     .trim();
 
-const truncate = (value: string, length = 92): string =>
-  value.length > length ? `${value.slice(0, length).trimEnd()}…` : value;
+function shortExcerpt(value: string): string {
+  const firstSentence =
+    value.match(/^.*?[。！？!?]+[”’」』）]*/u)?.[0] ?? value;
+  const characters = Array.from(firstSentence);
+  if (characters.length <= 40) return firstSentence;
+  return (
+    characters
+      .slice(0, 40)
+      .join("")
+      .replace(/[，、：；,;:\s]+$/u, "") + "…"
+  );
+}
 
 function mediaFromBlock(block: PreviewTimeBlock): {
   label?: string;
@@ -97,7 +107,7 @@ export function buildFragmentPreviews(
       const plainText = stripHtml(
         [block.text, block.postText].filter(Boolean).join(" ")
       );
-      const excerpt = truncate(
+      const excerpt = shortExcerpt(
         plainText || media.title || firstImage?.alt || "查看这条 Notes 记录"
       );
 

@@ -1,7 +1,8 @@
 ---
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
-import BackButton from "@/components/BackButton.astro";
+import ArchiveHero from "@/components/ArchiveHero.astro";
+import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
 import BackToTopButton from "@/components/BackToTopButton.astro";
 import { SITE } from "@/config";
 import Layout from "@/layouts/Layout.astro";
@@ -10,35 +11,21 @@ import { parseEntry } from "@/utils/parseEntry";
 import DiaryFeed from "@/components/diary/DiaryFeed.astro";
 import { withBase } from "@/utils/withBase";
 
+import { diaryQuarter, diaryQuarters } from "@/components/diary/diaryDates";
+
 export async function getStaticPaths() {
   const diaryEntries = await getCollection("diary");
-  const quarterKeys = new Set<string>();
-
-  diaryEntries.forEach(entry => {
-    const date = entry.id.split("/").pop()!.replace(".md", "");
-    const [year, month] = date.split("-");
-    quarterKeys.add(`${year}-Q${Math.ceil(parseInt(month) / 3)}`);
-  });
-
-  return [...quarterKeys].map(page => ({ params: { page } }));
+  return diaryQuarters(diaryEntries).map(page => ({ params: { page } }));
 }
 
 const { page } = Astro.params;
 const quarterKey = page as string;
 const diaryEntries = await getCollection("diary");
 
-const getQuarterKey = (entry: (typeof diaryEntries)[number]) => {
-  const date = entry.id.split("/").pop()!.replace(".md", "");
-  const [year, month] = date.split("-");
-  return `${year}-Q${Math.ceil(parseInt(month) / 3)}`;
-};
-
-const quarterKeys = Array.from(new Set(diaryEntries.map(getQuarterKey))).sort(
-  (a, b) => b.localeCompare(a)
-);
+const quarterKeys = diaryQuarters(diaryEntries);
 
 let quarterEntries = diaryEntries.filter(
-  entry => getQuarterKey(entry) === quarterKey
+  entry => diaryQuarter(entry) === quarterKey
 );
 
 quarterEntries = quarterEntries.sort((a, b) => {
@@ -70,27 +57,19 @@ const quarterLabel = (key: string) => {
 
 <Layout title={`${pageTitle} · Notes | ${SITE.title}`}>
   <Header />
-  <BackButton />
   <main
     id="main-content"
-    class:list={[
-      "page-main page-shell mx-auto w-full max-w-app px-4 pb-12",
-      { "mt-8": !SITE.showBackButton, "mt-4": SITE.showBackButton },
-    ]}
+    class="notes-page page-shell mx-auto mt-3 w-full max-w-app px-4 pb-12 sm:mt-5"
     data-pagefind-body
   >
-    <header class="page-intro mb-5 sm:mb-7">
-      <p class="page-kicker">按时间看</p>
-      <h1
-        class="page-title text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
-      >
-        {pageTitle}
-      </h1>
-      <p class="page-desc">Notes 季度归档。</p>
-    </header>
-
+    <nav class="article-breadcrumbs" aria-label="面包屑" data-pagefind-ignore>
+      <a href={withBase("/notes/")}>Notes</a>
+      <IconChevronRight aria-hidden="true" />
+      <span>季度归档</span>
+    </nav>
+    <ArchiveHero>{pageTitle}</ArchiveHero>
     <nav
-      class="mb-3 flex flex-wrap items-center justify-between gap-2 border-y border-border/50 py-3 text-sm"
+      class="quarter-links flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 text-sm"
       aria-label="Notes 季度导航"
     >
       {
@@ -122,7 +101,7 @@ const quarterLabel = (key: string) => {
       }
     </nav>
 
-    <div class="py-4 sm:py-6">
+    <div class="pt-2">
       <div id="diary-content">
         {
           parsedEntries.length > 0 ? (

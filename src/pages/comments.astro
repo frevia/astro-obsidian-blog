@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import Main from "@/layouts/Main.astro";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
@@ -34,22 +35,12 @@ for (const entry of await getCollection("diary")) {
 
 <Layout title={`最近留言 | ${SITE.title}`}>
   <Header />
-  <main
-    id="main-content"
-    class="page-main page-shell mx-auto w-full max-w-app px-4 pt-8 pb-12"
-  >
-    <header class="page-intro">
-      <h1
-        class="page-title text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
-      >
-        最近留言
-      </h1>
-    </header>
+  <Main pageTitle="最近留言">
     {
       SITE.comments.enabled && (
         <RecentComments client:load {catalog} siteUrl={SITE.website} />
       )
     }
-  </main>
+  </Main>
   <Footer />
 </Layout>

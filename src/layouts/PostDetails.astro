@@ -5,9 +5,12 @@ import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import EditPost from "@/components/EditPost.astro";
 import ShareLinks from "@/components/ShareLinks.astro";
-import BackButton from "@/components/BackButton.astro";
+import Tag from "@/components/Tag.astro";
 import BackToTopButton from "@/components/BackToTopButton.astro";
 import { getPath } from "@/utils/getPath";
+import { getBlogSection } from "@/utils/blogSection";
+import { withBase } from "@/utils/withBase";
+import { slugifyStr } from "@/utils/slugify";
 import { toTransitionName } from "@/utils/toTransitionName";
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
 import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
@@ -19,7 +22,6 @@ import ArticleLightbox from "@/components/ArticleLightbox.astro";
 import ArticleHero from "@/components/article/ArticleHero.astro";
 import ArticlePlaces from "@/components/article/ArticlePlaces.astro";
 import JournalHero from "@/components/article/JournalHero.astro";
-import JournalChapterNav from "@/components/article/JournalChapterNav.astro";
 import ReadingNavigation from "@/components/reading/ReadingNavigation.astro";
 import {
   getArticleAccent,
@@ -62,12 +64,13 @@ const {
 } = post.data;
 
 const { Content, headings } = await render(post);
-const tocHeadings = headings.filter(({ depth }) => depth >= 2 && depth <= 4);
-const journalHeadings = headings.filter(({ depth }) => depth === 2);
 const isJournal = postLayout === "journal";
+const tocHeadings = headings.filter(
+  ({ depth }) => depth >= 2 && depth <= (isJournal ? 2 : 4)
+);
+const section = getBlogSection(post);
 const titleTransitionName = toTransitionName(title);
 const coverTransitionName = `${titleTransitionName}-cover`;
-const articleCategory = tags[0] ?? post.id.split("/")[0] ?? "文章";
 const articleAccentInput = {
   contentType: post.id.split("/")[0],
   tags,
@@ -125,7 +128,7 @@ const nextPost =
   currentPostIndex !== allPosts.length ? allPosts[currentPostIndex + 1] : null;
 
 const postDetailsLabels = {
-  tocTitle: t.post.tocTitle,
+  tocTitle: isJournal ? t.post.journalContents : t.post.articleContents,
   previousPost: t.post.previousPost,
   nextPost: t.post.nextPost,
   copyCode: t.post.copyCode,
@@ -147,19 +150,16 @@ const hasReadingNavigation =
   tocHeadings.length > 0 ||
   outgoingWikilinks.length > 0 ||
   backlinks.length > 0;
-const hasJournalRelations =
-  outgoingWikilinks.length > 0 || backlinks.length > 0;
+const readingSummary = isJournal ? undefined : summary;
 ---
 
 <Layout {...layoutProps}>
   <Header />
-  <BackButton />
   <main
     id="main-content"
     class:list={[
-      "article-page page-shell mx-auto mt-4 w-full max-w-app px-4 pb-24 sm:pb-12",
-      { "journal-page": isJournal },
-      { "mt-8": !SITE.showBackButton },
+      "article-page page-shell mx-auto mt-3 w-full max-w-app px-4 pb-24 before:content-none sm:mt-5 sm:pb-12",
+      isJournal ? "journal-page" : "reading-page",
     ]}
     style={articleAccentStyle}
     data-content-kind={articleAccent.key}
@@ -168,10 +168,20 @@ const hasJournalRelations =
     data-copy-label={postDetailsLabels.copyCode}
     data-copied-label={postDetailsLabels.copiedCode}
   >
+    <nav
+      class="article-breadcrumbs"
+      aria-label={t.a11y.breadcrumbs}
+      data-pagefind-ignore
+    >
+      <a href={withBase("/posts/")}>{t.nav.posts}</a>
+      <IconChevronRight aria-hidden="true" />
+      <a href={withBase(`/posts/sections/${section}/`)}>
+        {t.pages.blogSections[section]}
+      </a>
+    </nav>
     {
       isJournal ? (
         <JournalHero
-          category={articleCategory}
           {readingMinutes}
           {title}
           {description}
@@ -186,7 +196,6 @@ const hasJournalRelations =
       ) : (
         <ArticleHero
           {title}
-          category={articleCategory}
           {description}
           {summary}
           {published}
@@ -195,6 +204,7 @@ const hasJournalRelations =
           {timezone}
           readingMinutes={readingMinutes}
           showMedia={false}
+          framed
           {titleTransitionName}
           {coverTransitionName}
         >
@@ -203,45 +213,40 @@ const hasJournalRelations =
       )
     }
 
-    {summary && !isJournal && <AiSummaryCard {summary} />}
-
-    {isJournal && <JournalChapterNav headings={journalHeadings} />}
-
     {
-      !isJournal && hasReadingNavigation && (
-        <ReadingNavigation
-          headings={tocHeadings}
-          eyebrow="文章阅读"
-          title="阅读导航"
-          tocTitle={postDetailsLabels.tocTitle}
-          outgoing={outgoingWikilinks}
-          {backlinks}
-          relationsTitle={postDetailsLabels.wikilinksTitle}
-          outgoingLabel={postDetailsLabels.wikilinksOutgoing}
-          backlinksLabel={postDetailsLabels.wikilinksBacklinks}
-        />
+      (hasReadingNavigation || readingSummary) && (
+        <div class="article-tools">
+          {hasReadingNavigation && (
+            <ReadingNavigation
+              headings={tocHeadings}
+              inlineOnMobile
+              eyebrow=""
+              title={postDetailsLabels.tocTitle}
+              tocTitle={postDetailsLabels.tocTitle}
+              outgoing={outgoingWikilinks}
+              {backlinks}
+              relationsTitle={postDetailsLabels.wikilinksTitle}
+              outgoingLabel={postDetailsLabels.wikilinksOutgoing}
+              backlinksLabel={postDetailsLabels.wikilinksBacklinks}
+            />
+          )}
+          {readingSummary && <AiSummaryCard summary={readingSummary} />}
+        </div>
       )
     }
 
     <article
       id="article"
-      class="article-reading-body js-toc-content app-prose relative mx-auto mt-8 max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"
+      class="article-reading-body js-toc-content app-prose relative mx-auto max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"
     >
       <Content components={{ MediaCard }} />
     </article>
 
     {
-      isJournal && hasJournalRelations && (
-        <ReadingNavigation
-          headings={[]}
-          eyebrow="文章关系"
-          title="相关内容"
-          outgoing={outgoingWikilinks}
-          {backlinks}
-          relationsTitle={postDetailsLabels.wikilinksTitle}
-          outgoingLabel={postDetailsLabels.wikilinksOutgoing}
-          backlinksLabel={postDetailsLabels.wikilinksBacklinks}
-        />
+      isJournal && tags[0] && (
+        <ul class="mt-6" aria-label="文章分类">
+          <Tag tag={slugifyStr(tags[0])} tagName={tags[0]} />
+        </ul>
       )
     }
 

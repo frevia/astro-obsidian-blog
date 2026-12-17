@@ -10,12 +10,10 @@ describe("year progress presentation", () => {
 
     expect(content).toContain('role="progressbar"');
     expect(content).toContain('aria-valuetext="正在计算年度进度"');
-    expect(content).toContain('data-active="0"');
-    expect(content).toContain("year-progress-bar::after");
-    expect(content).toMatch(/\.year-progress\s*\{[^}]*height:\s*2px;/s);
-    expect(content).toMatch(
-      /@media \(max-width: 639px\)[\s\S]*?\.year-progress\s*\{[^}]*height:\s*1px;/
-    );
+    expect(content).not.toContain("year-progress-bar::after");
+    expect(content).toMatch(/\.year-progress\s*\{[^}]*height:\s*1px;/s);
+    expect(content).toContain(".year-progress:hover .year-progress-tooltip");
+    expect(content).not.toContain('tooltip.classList.add("visible")');
     expect(content).toContain("prefers-reduced-motion: reduce");
     expect(content).toContain("const INTERVAL_FLAG");
     expect(content).toContain("updateToCurrent(false)");

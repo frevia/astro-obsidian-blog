@@ -1,0 +1,83 @@
+---
+import type { CollectionEntry } from "astro:content";
+import CardCoverImage from "@/components/CardCoverImage.astro";
+import { getPostPhotos } from "@/utils/getAlbumPhotos";
+import { classifyCoverOrientation } from "./coverPresentation";
+import { spreadRatio, travelPhotos } from "./travel";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+}
+
+const { post } = Astro.props;
+const { cover } = post.data;
+const photos = travelPhotos(await getPostPhotos([post]), cover);
+const columns = photos.map(p => `${p.width / p.height}fr`).join(" ");
+const portrait = classifyCoverOrientation(cover) === "portrait";
+---
+
+{
+  photos.length ? (
+    <div
+      class:list={["travel-photos", { "travel-pair": photos.length === 2 }]}
+      style={{ gridTemplateColumns: columns, "--spread-ratio": spreadRatio }}
+    >
+      {photos.map(photo => (
+        <img
+          src={photo.src}
+          width={photo.width}
+          height={photo.height}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+        />
+      ))}
+    </div>
+  ) : (
+    cover && (
+      <div class="travel-photos">
+        <CardCoverImage
+          src={cover}
+          alt=""
+          decorative
+          width={portrait ? 640 : 1080}
+          height={portrait ? 960 : 608}
+          sizes="(min-width: 68rem) 500px, (min-width: 50rem) 46vw, 100vw"
+          loading="lazy"
+          preserveAspect={typeof cover !== "string"}
+          fit="contain"
+        />
+      </div>
+    )
+  )
+}
+
+<style>
+  .travel-photos {
+    display: grid;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .travel-photos :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    max-height: 22rem;
+    object-fit: contain;
+  }
+
+  @media (min-width: 50rem) {
+    .travel-pair {
+      aspect-ratio: var(--spread-ratio);
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .travel-pair img {
+      height: 100%;
+      min-height: 0;
+      object-fit: cover;
+    }
+  }
+</style>

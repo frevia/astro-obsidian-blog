@@ -4,13 +4,14 @@ title: "关于"
 description: "Frevia 的个人博客。"
 ---
 
+import { withBase } from "@/utils/withBase";
+
 <section class="about-story" aria-labelledby="about-story-title">
+  <h1 id="about-story-title">你好，我是 Frevia</h1>
   <div class="about-story-copy">
-    <h2 id="about-story-title">你好，我是 Frevia</h2>
-    <p class="about-lede">
-      这个博客主要写技术、读书和日常生活，也会放一些旅行、徒步时拍的照片。
-    </p>
-    <p class="about-note">短一点的日常放在 Notes，整理过的知识放在知识库。有什么想聊的，可以在下面留言。</p>
+    我在<a href={withBase("/posts")}>博客</a>里写技术、读书和日常生活。旅行和徒步时拍的照片，都收在<a href={withBase("/album")}>相册</a>里。
+
+    <a href={withBase("/notes")}>Notes</a> 里是随手记下的想法，整理过的笔记则放在<a href={withBase("/wiki")}>知识库</a>。
 
   </div>
 </section>

@@ -36,6 +36,15 @@ describe("CalendarModal accessibility source", () => {
     expect(source).toContain("modal.focus();");
   });
 
+  it("binds the homepage footer button to the same dialog as calendar links", () => {
+    expect(compactSource).toContain(
+      '[data-calendar-trigger], a[href="${calendarHref}"]'
+    );
+    expect(source).toContain(
+      'trigger.addEventListener("click", handleCalendarClick)'
+    );
+  });
+
   it("restores and clears captured focus when modal closes", () => {
     expect(source).toContain("lastFocusedElement?.focus();");
     expect(source).toContain("lastFocusedElement = null;");

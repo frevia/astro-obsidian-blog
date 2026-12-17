@@ -19,6 +19,8 @@ describe("archive index presentation contracts", () => {
     expect(row).toContain("withBase(`/posts/${tagSlug}/`)");
     expect(row).not.toContain("Card.astro");
     expect(row).not.toContain("<img");
+    expect(row).toMatch(/class="archive-row-title [^"]*wrap-anywhere/);
+    expect(row).not.toMatch(/class="archive-row-title [^"]*truncate/);
   });
 
   it("uses year summaries for native collapsible archive groups", () => {

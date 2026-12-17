@@ -191,7 +191,6 @@
     var(--reading-nav-accent) 68%,
     var(--foreground-muted)
   );
-  font-family: var(--font-mono);
   font-size: 0.55rem;
   font-variant-numeric: tabular-nums;
 }
@@ -479,9 +478,74 @@
   font-size: 0.8rem;
 }
 
-@media (min-width: 1300px) {
+html[data-theme="dark"] .reading-navigation-shell--inline {
+  --reading-nav-accent: color-mix(
+    in oklab,
+    var(--page-accent, var(--accent)) 55%,
+    var(--foreground)
+  );
+}
+
+.reading-navigation-shell--inline .reading-navigation-mobile,
+.reading-navigation-shell--inline .reading-navigation-mobile[open] {
+  position: static;
+  width: 100%;
+  max-height: none;
+  margin-block: 0.375rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.reading-navigation-shell--inline .reading-navigation-mobile-label {
+  display: inline-flex;
+}
+
+.reading-navigation-shell--inline .reading-navigation-mobile-toggle {
+  color: var(--foreground);
+}
+
+.reading-navigation-shell--inline .reading-navigation-mobile-panel--split {
+  min-height: 0;
+}
+
+@media (width < 1152px) {
+  .article-tools .reading-navigation-shell--inline .reading-navigation-mobile {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .article-tools .reading-navigation-mobile-toggle {
+    width: fit-content;
+    min-height: 2.75rem;
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .article-tools .reading-navigation-mobile-panel {
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 1152px) {
+  .article-page .reading-navigation-shell--inline {
+    --reading-nav-desktop-display: block;
+    --reading-nav-mobile-display: none;
+  }
+
+  .article-page #sidebar.reading-navigation-desktop {
+    width: min(15rem, calc(50vw - 27.5rem));
+  }
+
   #sidebar.reading-navigation-desktop {
-    display: block;
+    display: var(--reading-nav-desktop-display, none);
     position: fixed;
     top: calc(var(--site-header-height, 4rem) + 5rem);
     left: calc(50% + 26.5rem);
@@ -517,16 +581,18 @@
     border-radius: 0;
     color: var(--foreground-muted);
     font-size: 0.8125rem;
-    line-height: 1.65;
+    line-height: 1.6;
   }
 
   .reading-navigation-desktop .reading-navigation-link--h3 {
     padding-inline-start: 1.6rem;
+    color: var(--foreground-subtle);
     font-size: 0.75rem;
   }
 
   .reading-navigation-desktop .reading-navigation-link--h4 {
     padding-inline-start: 2.25rem;
+    color: var(--foreground-subtle);
     font-size: 0.75rem;
   }
 
@@ -536,8 +602,8 @@
   }
 
   .reading-navigation-desktop .reading-navigation-link.is-active-link {
-    color: var(--reading-nav-accent);
-    background: transparent;
+    color: var(--accent-strong);
+    background: var(--reading-nav-accent-soft);
     font-weight: 600;
   }
 
@@ -573,7 +639,14 @@
   }
 
   .reading-navigation-mobile {
-    display: none;
+    display: var(--reading-nav-mobile-display, block);
+  }
+}
+
+@media (min-width: 1300px) {
+  .reading-navigation-shell {
+    --reading-nav-desktop-display: block;
+    --reading-nav-mobile-display: none;
   }
 }
 
@@ -591,5 +664,61 @@ body:not(:has([data-article-hero])) .reading-navigation-mobile {
   .reading-navigation-mobile,
   .reading-navigation-progress-track > span {
     transition: none;
+  }
+}
+
+/* Wiki concepts and headings share one scroll area, even on short screens. */
+.wiki-entry .reading-navigation-content {
+  display: block;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.wiki-entry .reading-navigation-mobile-panel,
+.wiki-entry .reading-navigation-content .reading-navigation-relations {
+  max-height: none;
+  overflow: visible;
+}
+
+.wiki-entry .reading-navigation-desktop .reading-navigation-link {
+  padding-block: 0.3rem;
+}
+
+.wiki-entry .reading-navigation-relation-group h4 {
+  margin-block: 0.45rem 0.15rem;
+  color: var(--foreground-muted);
+  font-size: 0.8rem;
+}
+
+.wiki-entry .reading-navigation-relation-group ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.95rem;
+  padding-inline: 0.85rem;
+}
+
+.wiki-entry .reading-navigation-relation-group li {
+  min-width: 0;
+}
+
+.wiki-entry .reading-navigation-relation-group a {
+  display: block;
+  padding: 0.18rem 0;
+  color: var(--reading-nav-accent);
+  font-size: 0.8125rem;
+}
+
+.wiki-entry .reading-navigation-relation-group a > [aria-hidden] {
+  display: none;
+}
+
+@media (width < 1152px) {
+  .wiki-entry .reading-navigation-relation-group ul {
+    padding-inline: 0.35rem;
+  }
+
+  .wiki-entry .reading-navigation-relation-group a {
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
   }
 }

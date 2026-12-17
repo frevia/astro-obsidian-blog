@@ -1,26 +1,14 @@
-.wiki-library :is(.wiki-domains, .wiki-explorer, .wiki-directory-group) {
-  padding-inline: 0;
-}
-
-.wiki-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem);
-  align-items: center;
-  gap: 2rem;
-  padding-bottom: 1.5rem;
-}
-
 .wiki-search {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 3rem;
-  padding: 0.75rem 1rem;
+  width: min(100%, 18rem);
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   color: var(--foreground-muted);
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
 }
 
 .wiki-search svg {
@@ -44,44 +32,8 @@
   color: var(--foreground-muted);
 }
 
-.wiki-domains {
-  padding-block: 0.5rem 1.5rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.wiki-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
 .wiki-filter {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  color: var(--foreground-muted);
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease;
-}
-
-.wiki-filter:hover {
-  background: var(--interactive-hover);
-  color: var(--foreground);
-}
-
-.wiki-filter.is-active {
-  border-color: var(--accent);
-  color: var(--accent-strong);
-  background: var(--accent-softer);
-  font-weight: 600;
+  gap: 0.375rem;
 }
 
 .wiki-filter span,
@@ -100,7 +52,7 @@
 .wiki-explorer-head {
   flex-wrap: wrap;
   justify-content: space-between;
-  margin-block: 1.75rem 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .wiki-explorer-head h2 {
@@ -124,11 +76,11 @@
 }
 
 .wiki-directory-heading {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.25rem;
 }
 
 .wiki-directory-heading h3 {
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--foreground-muted);
 }
@@ -140,31 +92,25 @@
 .wiki-directory-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  column-gap: 2rem;
 }
 
 .wiki-directory-row {
   min-width: 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .wiki-concept-link {
   display: block;
   height: 100%;
-  padding: 1rem 1.125rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  padding-block: 1rem;
   text-decoration: none;
-  transition:
-    border-color 160ms ease,
-    background-color 160ms ease;
 }
 
 .wiki-concept-link strong {
   display: block;
   color: var(--foreground);
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.65;
   overflow-wrap: anywhere;
@@ -182,12 +128,7 @@
   line-height: 1.75;
 }
 
-.wiki-concept-link:hover {
-  border-color: var(--accent);
-  background: var(--interactive-hover);
-}
-
-.wiki-concept-link:hover strong {
+.wiki-concept-link:is(:hover, :focus-visible) strong {
   color: var(--accent-strong);
 }
 
@@ -230,49 +171,26 @@
 }
 
 @media (max-width: 640px) {
-  .wiki-hero {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+  .wiki-search {
+    width: 100%;
   }
 
   .wiki-directory-list {
     grid-template-columns: 1fr;
   }
 
+  .wiki-filters {
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+    row-gap: 0.25rem;
+  }
+
   .wiki-filter {
-    padding-inline: 0.65rem;
+    flex: none;
+    white-space: nowrap;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .wiki-library * {
-    transition: none;
+  .wiki-library .wiki-filter:focus-visible {
+    outline-offset: -2px;
   }
-}
-
-.wiki-category-icon {
-  width: 1rem;
-  height: 1rem;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.wiki-category-badge {
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  flex: none;
-  place-items: center;
-  border-radius: var(--radius-control);
-  color: var(--accent-strong);
-  background: var(--accent-softer);
-}
-
-.wiki-category-badge .wiki-category-icon {
-  width: 1.125rem;
-  height: 1.125rem;
 }

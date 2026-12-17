@@ -26,12 +26,12 @@ const fullDateLabel = new Intl.DateTimeFormat(locale, {
 ---
 
 <li
-  class="archive-row group grid min-w-0 grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-3 border-b border-border/35 py-3 sm:grid-cols-[3.25rem_minmax(0,1fr)_auto] sm:gap-x-5 sm:py-3.5"
+  class="archive-row group grid min-w-0 grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-x-3 border-b border-border/35 py-3 sm:grid-cols-[3.25rem_minmax(0,1fr)_auto] sm:gap-x-5 sm:py-3.5"
 >
   <a
     href={postHref}
     data-astro-prefetch="tap"
-    class="col-span-2 grid min-w-0 grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:col-span-2 sm:gap-x-5"
+    class="col-span-2 grid min-w-0 grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-x-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:col-span-2 sm:grid-cols-[3.25rem_minmax(0,1fr)] sm:gap-x-5"
   >
     <time
       datetime={published.toISOString()}
@@ -41,7 +41,7 @@ const fullDateLabel = new Intl.DateTimeFormat(locale, {
       {dayLabel}
     </time>
     <span
-      class="archive-row-title min-w-0 truncate text-base text-foreground transition-colors group-hover:text-accent-strong sm:text-[1.05rem]"
+      class="archive-row-title min-w-0 text-base leading-snug wrap-anywhere text-foreground transition-colors group-hover:text-accent-strong sm:text-[1.05rem]"
       title={title}
     >
       {title}

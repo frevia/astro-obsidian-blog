@@ -5,13 +5,13 @@ describe("article page accent", () => {
   it("maps supported card types to stable page colors", () => {
     expect(getArticleAccent({ cardType: "book" })).toEqual({
       key: "book",
-      accent: "#92400e",
-      soft: "#fffbeb",
+      accent: "#95633a",
+      soft: "#fcf8f1",
     });
     expect(getArticleAccent({ cardType: "music" })).toEqual({
       key: "music",
-      accent: "#0f766e",
-      soft: "#f0fdfa",
+      accent: "#796078",
+      soft: "#f8f4f8",
     });
   });
 

@@ -1,7 +1,6 @@
 ---
-import { SITE } from "@/config";
+import DiaryHeading from "./DiaryHeading";
 import TwikooThread from "@/components/TwikooThread";
-import { formatSiteDate, parseYMDAsUTC } from "@/utils/calendarDate";
 import { withBase } from "@/utils/withBase";
 import DiaryTimelineItem from "./DiaryTimelineItem.astro";
 import type { TimeBlock } from "./types";
@@ -13,59 +12,12 @@ interface Props {
 }
 
 const { date, hideYear = false, timeBlocks } = Astro.props as Props;
-const entryDateUTC = parseYMDAsUTC(date);
-const absoluteLabel = formatSiteDate(entryDateUTC, "zh-CN", {
-  month: "2-digit",
-  day: "2-digit",
-});
-const weekdayLabel = formatSiteDate(entryDateUTC, "zh-CN", {
-  weekday: "short",
-});
-const yearLabel = formatSiteDate(entryDateUTC, "zh-CN", {
-  year: "numeric",
-});
 const threadKey = `twikoo-diary-${date}`;
 const threadPath = withBase(`/diary/${date}`);
 ---
 
 <div class="date-group notes-conversation" data-pagefind-weight="2">
-  <span class="notes-author-avatar" aria-hidden="true"
-    >{SITE.author.slice(0, 1)}</span
-  >
-  <header class="notes-author-header">
-    <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-      <strong class="text-sm font-semibold">{SITE.author}</strong>
-      <h2
-        id={`date-${date}`}
-        class="diary-date-accent sr-only m-0 text-sm leading-normal font-normal"
-        data-diary-date={date}
-        data-diary-absolute-label={absoluteLabel}
-        data-diary-weekday-label={weekdayLabel}
-        data-diary-year-label={yearLabel}
-        data-diary-hide-year={hideYear ? "true" : "false"}
-        aria-label={`${absoluteLabel} ${weekdayLabel} ${!hideYear ? yearLabel : ""} 的 Notes`}
-      >
-        <span data-diary-relative-label>{absoluteLabel}</span>
-        <span class="sr-only" data-diary-date-status></span>
-      </h2>
-      <div class="sr-only" aria-hidden="true">
-        <div class="text-sm leading-tight text-skin-base/70">
-          {weekdayLabel}
-        </div>
-        {
-          !hideYear && (
-            <div class="text-sm leading-tight text-skin-base/70">
-              {yearLabel}
-            </div>
-          )
-        }
-      </div>
-      <span class="sr-only">{timeBlocks[0]?.time}</span>
-    </div>
-    <div class="sr-only">
-      {date} 共有 {timeBlocks.length} 个时间段的记录
-    </div>
-  </header>
+  <DiaryHeading date={date} hideYear={hideYear} time={timeBlocks[0]?.time} />
 
   <div class="notes-day-body">
     <div

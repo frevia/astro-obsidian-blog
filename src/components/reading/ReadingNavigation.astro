@@ -1,6 +1,7 @@
 ---
 import type { WikilinkReference } from "@/utils/wikilinkGraph";
 import {
+  navigationLinkTitle,
   prepareWikilinkReferences,
   safeWikilinkHref,
 } from "@/utils/wikilinkReferences";
@@ -31,6 +32,7 @@ export interface Props {
   backlinksLabel?: string;
   footerLink?: ReadingNavigationFooterLink;
   scrollActiveIntoView?: boolean;
+  inlineOnMobile?: boolean;
 }
 
 const {
@@ -47,6 +49,7 @@ const {
   backlinksLabel = "引用",
   footerLink,
   scrollActiveIntoView = true,
+  inlineOnMobile = false,
 } = Astro.props;
 
 interface ReadingTocEntry extends ReadingHeading {
@@ -73,16 +76,24 @@ const tocEntries = headings.reduce<ReadingTocEntry[]>((entries, heading) => {
 
 const outgoingLinks = prepareWikilinkReferences(outgoing);
 const backlinkLinks = prepareWikilinkReferences(backlinks);
+const relationGroups = [
+  { label: outgoingLabel, links: outgoingLinks, arrow: "↗" },
+  { label: backlinksLabel, links: backlinkLinks, arrow: "↙" },
+].filter(group => group.links.length);
 const hasHeadings = tocEntries.length > 0;
-const hasRelations = outgoingLinks.length > 0 || backlinkLinks.length > 0;
+const hasRelations = relationGroups.length > 0;
 const safeFooterHref = footerLink
   ? safeWikilinkHref(footerLink.href)
   : undefined;
 ---
 
 <div
-  class="reading-navigation-shell"
+  class:list={[
+    "reading-navigation-shell",
+    { "reading-navigation-shell--inline": inlineOnMobile },
+  ]}
   data-reading-navigation
+  data-inline-on-mobile={inlineOnMobile ? "" : undefined}
   data-scroll-active-into-view={scrollActiveIntoView ? "true" : "false"}
 >
   <aside
@@ -150,36 +161,25 @@ const safeFooterHref = footerLink
               data-reading-relations
             >
               <h3 class="reading-navigation-section-title">{relationsTitle}</h3>
-              {outgoingLinks.length > 0 && (
+              {relationGroups.map(({ label, links, arrow }) => (
                 <div class="reading-navigation-relation-group">
-                  <h4>{outgoingLabel}</h4>
+                  <h4>{label}</h4>
                   <ul>
-                    {outgoingLinks.map(({ reference, href }) => (
+                    {links.map(({ reference, href }) => (
                       <li>
-                        <a href={href} data-astro-prefetch="tap">
-                          <span aria-hidden="true">↗</span>
-                          <span>{reference.title}</span>
+                        <a
+                          href={href}
+                          title={reference.title}
+                          data-astro-prefetch="tap"
+                        >
+                          <span aria-hidden="true">{arrow}</span>
+                          <span>{navigationLinkTitle(reference)}</span>
                         </a>
                       </li>
                     ))}
                   </ul>
                 </div>
-              )}
-              {backlinkLinks.length > 0 && (
-                <div class="reading-navigation-relation-group">
-                  <h4>{backlinksLabel}</h4>
-                  <ul>
-                    {backlinkLinks.map(({ reference, href }) => (
-                      <li>
-                        <a href={href} data-astro-prefetch="tap">
-                          <span aria-hidden="true">↙</span>
-                          <span>{reference.title}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              ))}
             </section>
           )
         }
@@ -207,6 +207,7 @@ const safeFooterHref = footerLink
 
   <details
     id="mobile-sidebar"
+    name={inlineOnMobile ? "article-tools" : undefined}
     class="reading-navigation-mobile"
     data-reading-navigation-mobile
   >
@@ -217,7 +218,9 @@ const safeFooterHref = footerLink
             <span class="reading-navigation-mobile-eyebrow">{eyebrow}</span>
           )
         }
-        <span class="reading-navigation-mobile-title">{title}</span>
+        <span class="reading-navigation-mobile-title">
+          {inlineOnMobile && hasHeadings ? tocTitle : title}
+        </span>
         {
           hasHeadings && (
             <span
@@ -260,7 +263,9 @@ const safeFooterHref = footerLink
         {
           hasHeadings && (
             <section class="reading-navigation-toc" data-reading-toc>
-              <h3 class="reading-navigation-section-title">{tocTitle}</h3>
+              {!inlineOnMobile && (
+                <h3 class="reading-navigation-section-title">{tocTitle}</h3>
+              )}
               <nav aria-label={tocTitle} class="reading-navigation-nav">
                 <ol class="reading-navigation-list">
                   {tocEntries.map((heading, index) => (
@@ -303,36 +308,25 @@ const safeFooterHref = footerLink
               data-reading-relations
             >
               <h3 class="reading-navigation-section-title">{relationsTitle}</h3>
-              {outgoingLinks.length > 0 && (
+              {relationGroups.map(({ label, links, arrow }) => (
                 <div class="reading-navigation-relation-group">
-                  <h4>{outgoingLabel}</h4>
+                  <h4>{label}</h4>
                   <ul>
-                    {outgoingLinks.map(({ reference, href }) => (
+                    {links.map(({ reference, href }) => (
                       <li>
-                        <a href={href} data-astro-prefetch="tap">
-                          <span aria-hidden="true">↗</span>
-                          <span>{reference.title}</span>
+                        <a
+                          href={href}
+                          title={reference.title}
+                          data-astro-prefetch="tap"
+                        >
+                          <span aria-hidden="true">{arrow}</span>
+                          <span>{navigationLinkTitle(reference)}</span>
                         </a>
                       </li>
                     ))}
                   </ul>
                 </div>
-              )}
-              {backlinkLinks.length > 0 && (
-                <div class="reading-navigation-relation-group">
-                  <h4>{backlinksLabel}</h4>
-                  <ul>
-                    {backlinkLinks.map(({ reference, href }) => (
-                      <li>
-                        <a href={href} data-astro-prefetch="tap">
-                          <span aria-hidden="true">↙</span>
-                          <span>{reference.title}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              ))}
             </section>
           )
         }

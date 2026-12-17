@@ -1,0 +1,158 @@
+---
+import type { Page } from "astro";
+import type { CollectionEntry } from "astro:content";
+import Main, { type Props as MainProps } from "@/layouts/Main.astro";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Pagination from "@/components/Pagination.astro";
+import EditorialYear from "@/components/post-list/EditorialYear.astro";
+import TravelPhotos from "@/components/post-list/TravelPhotos.astro";
+import WorkShelf from "@/components/post-list/WorkShelf.astro";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import PostBrowseItem from "@/components/post-list/PostBrowseItem.astro";
+import { SITE } from "@/config";
+import { useTranslations } from "@/i18n";
+import BlogSectionNav from "@/components/post-list/BlogSectionNav.astro";
+import { getBlogSection, type BlogSection } from "@/utils/blogSection";
+import { getSiteYear } from "@/utils/calendarDate";
+import { withBase } from "@/utils/withBase";
+
+interface Props {
+  page: Page<CollectionEntry<"blog">>;
+  section?: BlogSection;
+  tag?: { name: string; slug: string; title: string };
+}
+
+const { page, section, tag } = Astro.props;
+const t = useTranslations(SITE.lang);
+const title = section ? t.pages.blogSections[section] : t.pages.postsAllTitle;
+const heading: MainProps = tag
+  ? { pageTitle: [t.pages.tagPageTitle, tag.name], titleTransition: tag.slug }
+  : { pageTitle: title };
+const browserTitle = tag?.title ?? (section ? title : t.pages.postsTitle);
+
+const postsByYear = page.data.reduce(
+  (acc, post) => {
+    const year = String(getSiteYear(post.data.published));
+    (acc[year] ??= []).push(post);
+    return acc;
+  },
+  {} as Record<string, typeof page.data>
+);
+const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
+---
+
+<Layout title={`${browserTitle} | ${SITE.title}`}>
+  <Header />
+  <Main {...heading}>
+    {
+      section === "travel" && (
+        <a
+          slot="header-extra"
+          class="travel-map-link"
+          href={withBase("/footprint")}
+        >
+          {t.pages.blogSections.travelMap}
+          <IconArrowRight aria-hidden="true" />
+        </a>
+      )
+    }
+    <BlogSectionNav active={tag ? "tags" : section} />
+
+    {
+      page.data.length === 0 ? (
+        <p>{t.pages.blogSections.empty}</p>
+      ) : !section && !tag ? (
+        <ol class="all-posts" aria-label={title}>
+          {page.data.map(post => (
+            <PostBrowseItem
+              {post}
+              variant="feed"
+              topicLabel={t.pages.blogSections[getBlogSection(post)]}
+            />
+          ))}
+        </ol>
+      ) : section === "books" ? (
+        years.map(year => (
+          <section class="book-year" aria-label={year}>
+            {years.length > 1 && <h2>{year}</h2>}
+            <WorkShelf
+              posts={postsByYear[year]}
+              section="books"
+              groupedByYear={years.length > 1}
+            />
+          </section>
+        ))
+      ) : section === "media" ? (
+        <WorkShelf posts={page.data} section="media" />
+      ) : section === "travel" ? (
+        <ul class="travel-stories" aria-label={title}>
+          {page.data.map(post => (
+            <PostBrowseItem {post} variant="travel">
+              <TravelPhotos {post} />
+            </PostBrowseItem>
+          ))}
+        </ul>
+      ) : (
+        years.map(year => (
+          <EditorialYear year={year} posts={postsByYear[year]} />
+        ))
+      )
+    }
+  </Main>
+
+  <Pagination {page} />
+
+  <Footer noMarginTop={page.lastPage > 1} />
+</Layout>
+
+<style>
+  .all-posts {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .book-year + .book-year {
+    margin-top: 3rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+  }
+
+  .book-year > h2 {
+    margin-bottom: 1rem;
+    color: var(--foreground-muted);
+    font: 500 1rem / 1.5 var(--font-sans);
+  }
+
+  .travel-map-link {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent-strong);
+    font: 0.875rem / 1.5 var(--font-sans);
+    text-decoration: none;
+  }
+
+  .travel-map-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .travel-map-link svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .travel-stories {
+    display: grid;
+    gap: clamp(2.125rem, 4.5vw, 2.75rem) 2rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 50rem) {
+    .travel-stories {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

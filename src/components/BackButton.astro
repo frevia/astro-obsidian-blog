@@ -4,13 +4,23 @@ import { SITE } from "@/config";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/utils/withBase";
 
+interface Props {
+  publication?: boolean;
+}
+
+const { publication = false } = Astro.props;
 const t = useTranslations(SITE.lang);
 const fallbackHref = withBase("/");
 ---
 
 {
   SITE.showBackButton && (
-    <div class="mx-auto flex w-full max-w-app items-center justify-start px-4">
+    <div
+      class:list={[
+        "flex items-center justify-start",
+        publication ? "publication-shell" : "mx-auto w-full max-w-app px-4",
+      ]}
+    >
       <button
         id="back-button"
         type="button"

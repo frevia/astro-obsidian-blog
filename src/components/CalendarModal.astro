@@ -1,6 +1,6 @@
 ---
 /**
- * 日历模态框组件：点击顶部菜单的日历时显示悬浮日历，提供放大和关闭按钮
+ * 日历模态框组件：从页面上的日历入口打开。
  */
 import { withBase } from "@/utils/withBase";
 
@@ -106,15 +106,14 @@ const calendarHref = withBase("/calendar");
       modal instanceof HTMLElement ? modal.dataset.calendarHref : undefined;
     if (!calendarHref) return;
 
-    const calendarLinks = document.querySelectorAll(
-      `a[href="${calendarHref}"]`
+    const calendarTriggers = document.querySelectorAll(
+      `[data-calendar-trigger], a[href="${calendarHref}"]`
     );
-    calendarLinks.forEach(link => {
-      // 只对顶部导航的日历按钮添加点击事件，排除模态框中的放大按钮
-      if (!link.closest("#calendar-modal")) {
+    calendarTriggers.forEach(trigger => {
+      if (!trigger.closest("#calendar-modal")) {
         // 先移除可能存在的事件监听器，避免重复添加
-        link.removeEventListener("click", handleCalendarClick);
-        link.addEventListener("click", handleCalendarClick);
+        trigger.removeEventListener("click", handleCalendarClick);
+        trigger.addEventListener("click", handleCalendarClick);
       }
     });
 

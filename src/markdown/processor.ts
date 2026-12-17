@@ -13,7 +13,7 @@ import {
 import { photoExifPlugin } from "./plugins/photoExif";
 import { contentComponentsPlugin } from "./plugins/contentComponents";
 import { linkProcessorPlugin, rssLinkProcessorPlugin } from "./plugins/links";
-import { createMediaCardPlugin } from "./plugins/mediaCards";
+import { bookIntroPlugin, createMediaCardPlugin } from "./plugins/mediaCards";
 import { journalHastPlugin } from "./plugins/journal";
 import {
   codeToolbarPlugin,
@@ -53,6 +53,7 @@ export const pageHastPlugins: HastPluginDefinition[] = [
   publicVideoPlugin,
   figurePlugin,
   journalHastPlugin,
+  bookIntroPlugin,
 ];
 
 export const rssMdastPlugins: MdastPluginDefinition[] = [
