@@ -30,26 +30,26 @@ describe("feeds page presentation", () => {
     );
   });
 
-  it("keeps the neighbor overview and latest-post card grid", () => {
+  it("keeps the overview above a list with separate blog and article links", () => {
     const page = readFileSync("src/pages/feeds/index.astro", "utf-8");
 
     expect(page).toContain('aria-label="邻居动态概览"');
-    expect(page).toContain('id="feeds-latest"');
+    expect(page).toContain('id="feeds-count"');
+    expect(page).toContain('id="feeds-updated"');
+    expect(page.indexOf('class="feeds-overview"')).toBeLessThan(
+      page.indexOf('id="feeds-list"')
+    );
     expect(page).toContain("留言");
     expect(page).not.toContain("推荐新邻居");
     const client = readFileSync("public/feeds.js", "utf-8");
-    expect(client).toContain("feeds-card-latest-label");
     expect(client).toContain("feeds-card-site-link");
     expect(client).toContain("feeds-card-article-link");
-    expect(client).toContain("feeds-card-article-row");
+    expect(client).toContain("feeds-card-date");
     expect(client).toContain("item.site_link");
-    expect(page).toMatch(
-      /#main-content:has\(\.feeds-page-stage\)::before\s*\{[^}]*inset-inline:\s*0;/s
-    );
+    expect(client).not.toContain("feeds-card-latest-label");
     expect(page).toMatch(/\.feeds-comments\s*\{[^}]*overflow-x:\s*clip;/s);
     expect(page).toMatch(
-      /\.feeds-list\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/s
+      /\.feeds-row\s*\{[^}]*border-bottom: 1px solid var\(--border\);/s
     );
-    expect(page).not.toMatch(/\.feeds-card\s*\{[^}]*box-shadow:/s);
   });
 });

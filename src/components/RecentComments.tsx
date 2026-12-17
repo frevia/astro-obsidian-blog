@@ -42,32 +42,37 @@ export default function RecentComments({
     };
   }, [version]);
   return (
-    <section aria-label="最近留言">
-      <div className="mb-3 flex justify-end">
-        <button
-          type="button"
-          disabled={status === "loading"}
-          onClick={() => setVersion(v => v + 1)}
-          className="min-h-11 text-sm text-foreground-muted hover:text-accent-strong disabled:opacity-50"
-        >
-          刷新
-        </button>
-      </div>
+    <section className="px-0" aria-labelledby="page-heading">
+      <header className="page-intro mb-0 pb-3">
+        <div className="page-intro-row">
+          <h1 id="page-heading" className="page-title">
+            最近留言
+          </h1>
+          <button
+            type="button"
+            disabled={status === "loading"}
+            onClick={() => setVersion(v => v + 1)}
+            className="focus-outline min-h-11 min-w-11 rounded-md border border-border px-3 text-sm text-foreground-muted hover:text-accent-strong disabled:opacity-50"
+          >
+            刷新
+          </button>
+        </div>
+      </header>
       {status === "loading" && (
-        <p role="status" className="py-12 text-center text-foreground-muted">
+        <p role="status" className="py-8 text-sm text-foreground-muted">
           正在加载留言…
         </p>
       )}
       {status === "error" && (
-        <p role="alert" className="py-12 text-center text-foreground-muted">
+        <p role="alert" className="py-8 text-sm text-foreground-muted">
           留言暂时无法加载，请点击刷新重试。
         </p>
       )}
       {status === "ready" && comments.length === 0 && (
-        <p className="py-12 text-center text-foreground-muted">还没有留言。</p>
+        <p className="py-8 text-sm text-foreground-muted">还没有留言。</p>
       )}
-      {status === "ready" && (
-        <ul className="divide-y divide-border/60">
+      {status === "ready" && comments.length > 0 && (
+        <ul className="divide-y divide-border border-b border-border">
           {comments.slice(0, limit).map(comment => {
             const destination = commentDestination(
               comment.url,
@@ -76,44 +81,54 @@ export default function RecentComments({
               siteUrl
             );
             const date = new Date(comment.created);
-            const content = (
-              <>
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="font-medium">{comment.nick || "访客"}</span>
-                  <time
-                    className="text-xs text-foreground-muted"
-                    dateTime={
-                      Number.isNaN(date.getTime())
-                        ? undefined
-                        : date.toISOString()
-                    }
-                  >
-                    {Number.isNaN(date.getTime())
-                      ? ""
-                      : date.toLocaleDateString("zh-CN")}
-                  </time>
-                </div>
-                <p className="mt-2 line-clamp-3 leading-7 break-words text-foreground/80">
-                  {comment.commentText || "[图片或附件]"}
-                </p>
-                <p className="mt-3 text-sm text-foreground-muted group-hover:text-accent-strong">
-                  {destination?.title ?? "原页面已不可用"}
-                </p>
-              </>
-            );
+            const hasDate = !Number.isNaN(date.getTime());
+            const Row = destination ? "a" : "div";
             return (
               <li key={comment.id}>
-                {destination ? (
-                  <a
-                    href={destination.href}
-                    data-astro-reload
-                    className="group block rounded-lg px-3 py-5 transition-colors hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-accent"
-                  >
-                    {content}
-                  </a>
-                ) : (
-                  <div className="px-3 py-5">{content}</div>
-                )}
+                <Row
+                  href={destination?.href}
+                  data-astro-reload={destination ? true : undefined}
+                  className={
+                    "group grid min-w-0 gap-y-2 py-4 wrap-anywhere md:grid-cols-[minmax(0,7rem)_minmax(0,1fr)_minmax(0,10rem)] md:items-baseline md:gap-x-6 md:py-5" +
+                    (destination
+                      ? " focus-outline rounded-sm transition-colors hover:bg-accent/5"
+                      : "")
+                  }
+                >
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 md:flex-col">
+                    <span
+                      className="text-heading max-w-[65%] min-w-0 truncate font-semibold md:max-w-full"
+                      title={comment.nick || undefined}
+                    >
+                      {comment.nick || "访客"}
+                    </span>
+                    {hasDate && (
+                      <time
+                        className="text-xs text-foreground-muted tabular-nums"
+                        dateTime={date.toISOString()}
+                      >
+                        {date.toLocaleDateString("zh-CN")}
+                      </time>
+                    )}
+                  </div>
+                  <p className="line-clamp-3 min-w-0 text-[1.0625rem] leading-relaxed text-foreground">
+                    {comment.commentText || "[图片或附件]"}
+                  </p>
+                  <p className="flex min-w-0 items-baseline gap-2 text-sm text-foreground-muted">
+                    {destination ? (
+                      <>
+                        <span className="group-hover:text-accent-strong group-focus-visible:text-accent-strong">
+                          {destination.title}
+                        </span>
+                        <span className="shrink-0" aria-hidden="true">
+                          →
+                        </span>
+                      </>
+                    ) : (
+                      "原页面已不可用"
+                    )}
+                  </p>
+                </Row>
               </li>
             );
           })}
@@ -123,7 +138,7 @@ export default function RecentComments({
         <button
           type="button"
           onClick={() => setLimit(n => n + 20)}
-          className="mx-auto mt-6 block min-h-11 text-sm text-accent-strong"
+          className="focus-outline mx-auto mt-5 block min-h-11 rounded-md border border-border px-4 text-sm text-accent-strong"
         >
           查看更多
         </button>

@@ -45,7 +45,7 @@ describe("neighbor and about page presentation", () => {
     const feedsClient = readFileSync("public/feeds.js", "utf-8");
 
     expect(feeds).toContain("feeds-overview");
-    expect(feeds).toContain('id="feeds-latest"');
+    expect(feeds).toContain('id="feeds-count"');
     expect(feeds).toContain("document.readyState");
     expect(feeds).toContain("DOMContentLoaded");
     expect(feedsClient).toContain("data-feed-item");

@@ -132,7 +132,7 @@ const excerpt =
               height={imageHeight}
               sizes={
                 variant === "lead"
-                  ? "(min-width: 68rem) 39rem, (min-width: 768px) 60vw, (min-width: 40rem) calc(100vw - 3.5rem), calc(100vw - 2.5rem)"
+                  ? "(min-width: 68rem) 32rem, (min-width: 48rem) 49vw, (min-width: 40rem) calc(100vw - 5rem), calc(100vw - 3.5rem)"
                   : variant === "feed"
                     ? "(min-width: 768px) 160px, (max-width: 360px) 56px, 72px"
                     : "64px"
@@ -281,8 +281,30 @@ const excerpt =
     object-fit: cover;
   }
 
+  .browse-item--lead .browse-link {
+    padding: clamp(0.75rem, 1.75vw, 1.5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card-emphasis);
+    background: color-mix(
+      in oklab,
+      var(--surface-muted) 62%,
+      var(--background)
+    );
+  }
+
+  .browse-item--lead .browse-link:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
   .browse-item--lead .browse-cover {
+    min-width: 0;
     aspect-ratio: 16 / 9;
+    border-radius: var(--radius-control);
+  }
+
+  .browse-item--lead .browse-copy {
+    padding: 0.25rem 0.375rem 0.375rem;
   }
 
   .browse-item--travel .browse-link {
@@ -604,9 +626,13 @@ const excerpt =
 
   @media (min-width: 48rem) {
     .browse-item--lead .browse-link--with-cover {
-      grid-template-columns: var(--home-columns);
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
       align-items: center;
-      gap: var(--home-gutter);
+      gap: clamp(1.25rem, 3vw, 2.25rem);
+    }
+
+    .browse-item--lead .browse-copy {
+      padding: 0 0.5rem 0 0;
     }
   }
 

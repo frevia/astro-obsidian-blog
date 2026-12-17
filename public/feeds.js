@@ -125,77 +125,42 @@ export const formatFeedUpdatedStatus = (value, now = new Date()) => {
   };
 };
 
-function createFeedCardHTML(item, fallbackOgImageGlobal, siteTimezone) {
+function createFeedRowHTML(item, fallbackOgImageGlobal, siteTimezone) {
+  const postLink = safeUrl(item.link);
+  const siteLink = safeUrl(item.site_link, getSiteRoot(postLink));
   const blogName =
-    typeof item.blog_name === "string" ? item.blog_name.trim() : "未命名站点";
+    (typeof item.blog_name === "string" && item.blog_name.trim()) ||
+    getHostLabel(siteLink) ||
+    "未命名站点";
   const latestPostTitle =
-    typeof item.title === "string" ? item.title.trim() : "";
+    (typeof item.title === "string" && item.title.trim()) ||
+    (postLink ? "打开最近文章" : "暂无文章");
   const publishedDate =
     typeof item.published === "string" ? item.published.trim() : "";
-  const postLink = safeUrl(item.link, "#");
-  const siteLink = safeUrl(item.site_link, getSiteRoot(postLink));
   const avatarUrl = safeUrl(item.avatar, safeUrl(fallbackOgImageGlobal));
-  const sourceLabel = getHostLabel(postLink);
-  const accessibleLabel = latestPostTitle
-    ? `${blogName}：${latestPostTitle}`
-    : `${blogName}：打开站点`;
+  const initial = escapeHtml(Array.from(blogName)[0]);
+  const siteLabel = `
+    <span class="feeds-avatar" data-initial="${initial}" aria-hidden="true">
+      ${avatarUrl ? `<img src="${escapeHtml(avatarUrl)}" alt="" loading="lazy" decoding="async" />` : initial}
+    </span>
+    <span>${escapeHtml(blogName)}</span>`;
 
   return `
-    <li class="feeds-card" data-feed-item data-feed-source="${escapeHtml(blogName)}">
-      <div class="feeds-card-body">
-        <a
-          class="feeds-card-site-link feeds-card-avatar-link"
-          href="${escapeHtml(siteLink)}"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="${escapeHtml(`访问 ${blogName} 官网`)}"
-        >
-          <span class="feeds-card-avatar" aria-hidden="true">
-            ${
-              avatarUrl
-                ? `<img src="${escapeHtml(avatarUrl)}" alt="" loading="lazy" />`
-                : escapeHtml(blogName.charAt(0))
-            }
-          </span>
-        </a>
-        <span class="feeds-card-main">
-          <span class="feeds-card-meta">
-            <a
-              class="feeds-card-site-link feeds-card-source"
-              href="${escapeHtml(siteLink)}"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="${escapeHtml(`访问 ${blogName} 官网`)}"
-            >${escapeHtml(blogName)}</a>
-            <time
-              class="feeds-card-date"
-              datetime="${escapeHtml(publishedDate)}"
-              title="${escapeHtml(`发布于 ${formatPublishedDate(publishedDate, siteTimezone)}`)}"
-            >
-              ${escapeHtml(formatCardPublishedDate(publishedDate, siteTimezone))}
-            </time>
-          </span>
-          <span class="feeds-card-article-row">
-            <span class="feeds-card-latest-label">最新</span>
-            <a
-              class="feeds-card-article-link feeds-card-title"
-              href="${escapeHtml(postLink)}"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="${escapeHtml(accessibleLabel)}"
-            >
-              ${escapeHtml(latestPostTitle || "暂未获取到最新文章")}
-            </a>
-          </span>
-          <span class="feeds-card-foot">
-            ${
-              sourceLabel
-                ? `<a class="feeds-card-site-link feeds-card-domain" href="${escapeHtml(siteLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sourceLabel)}</a>`
-                : ""
-            }
-          </span>
-        </span>
-      </div>
+    <li class="feeds-row" data-feed-item>
+      ${
+        siteLink
+          ? `<a class="focus-outline feeds-card-site-link" href="${escapeHtml(siteLink)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(`访问 ${blogName} 的博客`)}">${siteLabel}</a>`
+          : `<span class="feeds-site">${siteLabel}</span>`
+      }
+      ${
+        postLink
+          ? `<a class="focus-outline feeds-card-article-link feeds-card-title" href="${escapeHtml(postLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(latestPostTitle)}</a>`
+          : `<span class="feeds-card-title">${escapeHtml(latestPostTitle)}</span>`
+      }
+      <time class="feeds-card-date"
+        datetime="${escapeHtml(publishedDate)}"
+        title="${escapeHtml(`发布于 ${formatPublishedDate(publishedDate, siteTimezone)}`)}"
+      >${escapeHtml(formatCardPublishedDate(publishedDate, siteTimezone))}</time>
     </li>
   `;
 }
@@ -214,7 +179,6 @@ export async function initFeeds(
   const errorContainer = document.getElementById("feeds-error");
   const noContentContainer = document.getElementById("feeds-no-content");
   const countElement = document.getElementById("feeds-count");
-  const latestElement = document.getElementById("feeds-latest");
   const updatedElement = document.getElementById("feeds-updated");
 
   if (
@@ -227,17 +191,22 @@ export async function initFeeds(
     return;
   }
 
+  feedsListElement.addEventListener(
+    "error",
+    ({ target }) => {
+      if (!(target instanceof HTMLImageElement)) return;
+      const avatar = target.closest(".feeds-avatar");
+      if (avatar) avatar.textContent = avatar.dataset.initial || "";
+    },
+    true
+  );
+
   let allFeeds = [];
   let currentIndex = 0;
   let observer;
 
   const updateFeedSummary = data => {
     if (countElement) countElement.textContent = `${allFeeds.length} 位邻居`;
-    if (latestElement) {
-      latestElement.textContent = allFeeds[0]?.published
-        ? formatPublishedDate(allFeeds[0].published, siteTimezone)
-        : "暂无来信";
-    }
     if (updatedElement) {
       const status = formatFeedUpdatedStatus(data.updated);
       updatedElement.textContent = status.stale
@@ -257,9 +226,7 @@ export async function initFeeds(
     }
 
     const newItemsHTML = itemsToLoad
-      .map(item =>
-        createFeedCardHTML(item, fallbackOgImageGlobal, siteTimezone)
-      )
+      .map(item => createFeedRowHTML(item, fallbackOgImageGlobal, siteTimezone))
       .join("");
     feedsListElement.insertAdjacentHTML("beforeend", newItemsHTML);
     currentIndex += itemsToLoad.length;
@@ -267,9 +234,6 @@ export async function initFeeds(
     if (currentIndex >= allFeeds.length) {
       if (loadMoreTrigger) loadMoreTrigger.style.display = "none";
       observer?.disconnect();
-      document
-        .getElementById("all-loaded-indicator")
-        ?.classList.remove("hidden");
     }
   };
 
@@ -295,8 +259,6 @@ export async function initFeeds(
     updateFeedSummary(data);
 
     if (allFeeds.length === 0) {
-      if (countElement) countElement.textContent = "0 位邻居";
-      if (latestElement) latestElement.textContent = "暂无来信";
       noContentContainer.classList.remove("hidden");
       if (loadMoreTrigger) loadMoreTrigger.style.display = "none";
       return;
@@ -318,8 +280,7 @@ export async function initFeeds(
     console.error("Failed to fetch feeds:", error);
     loadingContainer.classList.add("hidden");
     errorContainer.classList.remove("hidden");
-    if (countElement) countElement.textContent = "同步失败";
-    if (updatedElement) updatedElement.textContent = "请稍后再试";
+    if (updatedElement) updatedElement.textContent = "同步失败";
     if (loadMoreTrigger) loadMoreTrigger.style.display = "none";
   }
 }
