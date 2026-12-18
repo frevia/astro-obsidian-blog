@@ -22,7 +22,7 @@ describe("post reading mode", () => {
     expect(content).toContain("getArticleAccentStyle");
     expect(content).toContain('"article-page page-shell reading-shell');
     expect(content).toContain("<ArticleHero");
-    expect(content).toMatch(/<ArticleHero\s[^>]*\bframed\s/);
+    expect(content).toContain('framed={section !== "articles"}');
     expect(content).toContain("<ReadingNavigation");
     expect(content).toContain("hasReadingNavigation && (");
     expect(content).toContain("outgoing={outgoingWikilinks}");

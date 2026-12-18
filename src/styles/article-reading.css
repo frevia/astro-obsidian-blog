@@ -632,19 +632,19 @@
 }
 
 .article-page .article-hero--framed {
-  margin-block: 0.5rem 1.25rem;
-  padding: clamp(0.875rem, 1.8vw, 1.25rem) clamp(1rem, 2.5vw, 1.5rem);
-  border-color: color-mix(in oklab, var(--page-accent) 18%, var(--border));
+  --frame-inset: clamp(0.5rem, 1.25vw, 1rem);
+  margin-block: 0.5rem 0.875rem;
+  margin-inline: calc(-1 * var(--frame-inset));
+  padding-block: clamp(0.75rem, 1.25vw, 1rem);
+  padding-inline: calc(var(--frame-inset) - 1px);
+  border-color: color-mix(in oklab, var(--page-accent) 12%, var(--border));
   border-radius: var(--radius-card-emphasis);
+  background: color-mix(in oklab, var(--page-accent) 3%, var(--surface));
   box-shadow: none;
 }
 
-html[data-theme="dark"] .article-page .article-hero--framed {
-  --page-accent-soft: color-mix(
-    in oklab,
-    var(--page-accent) 18%,
-    var(--surface)
-  );
+.article-page .article-hero--framed + #article {
+  margin-block-start: 0.875rem;
 }
 
 .article-page .article-hero-category {
@@ -656,18 +656,19 @@ html[data-theme="dark"] .article-page .article-hero--framed {
 
 .article-page .article-hero-title {
   color: var(--heading);
-  font-size: clamp(1.625rem, 3vw, 2.25rem);
+  font-size: clamp(1.625rem, 2.65vw, 2.125rem);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
-  text-wrap: pretty;
+  line-break: strict;
+  text-wrap: wrap;
 }
 
 .article-page .article-hero-summary {
   display: block;
-  max-width: 43rem;
-  text-wrap: pretty;
+  max-width: none;
+  text-wrap: wrap;
   margin-top: 0.75rem;
   overflow: visible;
   -webkit-line-clamp: unset;
