@@ -297,68 +297,25 @@ export const codeToolbarPlugin: HastPluginDefinition = defineHastPlugin({
         type: "element",
         tagName: "div",
         properties: {
-          className: ["code-toolbar", "relative"],
+          className: ["code-toolbar"],
           dataCodeToolbar: "true",
         },
         children: [
-          node,
           {
             type: "element",
             tagName: "div",
-            properties: {
-              className: [
-                "code-toolbar-controls",
-                "absolute",
-                "end-3",
-                "-top-3",
-                "flex",
-                "items-center",
-                "gap-2",
-              ],
-            },
+            properties: { className: ["code-toolbar-controls"] },
             children: [
               {
                 type: "element",
                 tagName: "span",
-                properties: {
-                  className: [
-                    "code-language",
-                    "rounded",
-                    "border",
-                    "border-muted/30",
-                    "bg-muted",
-                    "px-2",
-                    "py-1",
-                    "text-xs",
-                    "leading-4",
-                    "font-medium",
-                    "text-foreground",
-                  ],
-                  dataCodeLanguage: "true",
-                },
+                properties: { dataCodeLanguage: "true" },
                 children: [{ type: "text", value: codeLanguage(node) }],
               },
               {
                 type: "element",
                 tagName: "button",
                 properties: {
-                  className: [
-                    "copy-code",
-                    "rounded",
-                    "border",
-                    "border-muted/30",
-                    "bg-muted",
-                    "px-2",
-                    "py-1",
-                    "text-xs",
-                    "leading-4",
-                    "font-medium",
-                    "text-foreground",
-                    "transition-colors",
-                    "duration-200",
-                    "hover:border-muted/60",
-                    "hover:bg-surface-muted",
-                  ],
                   dataCopyButton: "true",
                   hidden: true,
                   type: "button",
@@ -367,7 +324,27 @@ export const codeToolbarPlugin: HastPluginDefinition = defineHastPlugin({
               },
             ],
           },
+          node,
         ],
+      });
+    },
+  },
+});
+
+export const tableScrollPlugin: HastPluginDefinition = defineHastPlugin({
+  name: "table-scroll",
+  element: {
+    filter: ["table"],
+    visit(node, ctx) {
+      const parent = ctx.parent(node);
+      if (parent?.type === "element" && hasClass(parent, "table-scroll")) {
+        return;
+      }
+      ctx.replaceNode(node, {
+        type: "element",
+        tagName: "div",
+        properties: { className: ["table-scroll"], tabIndex: 0 },
+        children: [node],
       });
     },
   },

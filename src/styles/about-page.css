@@ -106,7 +106,7 @@
 }
 
 .about-page .about-closing {
-  width: min(100%, 50rem);
+  width: min(100%, var(--reading-measure));
   scroll-margin-top: calc(var(--site-header-height, 4rem) + 1rem);
 }
 

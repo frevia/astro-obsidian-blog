@@ -13,54 +13,73 @@ const groups = groupAlbumPhotos(photos);
     groups.length === 0 ? (
       <p class="album-empty">还没有收录照片。</p>
     ) : (
-      groups.map(({ kind, start, end, photos }) => (
-        <section
-          class="album-date"
-          aria-labelledby={`date-${kind}-${start}-${end ?? ""}`}
-        >
-          <header class="album-date-heading">
-            <h2 id={`date-${kind}-${start}-${end ?? ""}`}>
-              <span>
-                {kind === "event"
-                  ? formatEventPeriod({ start, end })
-                  : `发布于 ${formatEventPeriod({ start })}`}
-              </span>
-            </h2>
-            <span>
-              {photos.length} 张 ·{" "}
-              {kind === "event" ? "按事件期间" : "事件日期未记录，按发布日期"}
-            </span>
-          </header>
-          <div class="album-grid">
-            {photos.map(photo => (
-              <figure class="album-photo">
-                <img
-                  src={photo.src}
-                  width={photo.width}
-                  height={photo.height}
-                  alt={photo.alt}
-                  loading="lazy"
-                  decoding="async"
-                  data-lightbox-src={photo.original}
-                  data-photo-exif={photo.exif}
-                />
-                <figcaption>
-                  {photo.alt && <p>{photo.alt}</p>}
-                  {photo.sources.map(source => (
-                    <a
-                      data-photo-source
-                      href={source.url}
-                      title={`阅读原文：${source.title}`}
-                    >
-                      {source.title}
-                    </a>
-                  ))}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      ))
+      groups.map(({ kind, start, end, photos }) => {
+        const sources = new Map(
+          photos.flatMap(photo =>
+            photo.sources.map(source => [source.url, source] as const)
+          )
+        );
+        const source =
+          sources.size === 1 ? sources.values().next().value : undefined;
+        const period = formatEventPeriod({ start, end });
+        const headingId = `date-${kind}-${start}-${end ?? ""}`;
+        return (
+          <section class="album-date" aria-labelledby={headingId}>
+            <header class="album-date-heading">
+              <h2 id={headingId}>
+                {source ? (
+                  <a href={source.url} data-astro-prefetch="hover">
+                    {source.title}
+                  </a>
+                ) : (
+                  period
+                )}
+              </h2>
+              <p>
+                {source && (
+                  <span>
+                    {kind === "published" ? "发布于 " : ""}
+                    {period} ·{" "}
+                  </span>
+                )}
+                {photos.length} 张照片
+                {!source && kind === "published" && (
+                  <span> · 按发布日期分组</span>
+                )}
+              </p>
+            </header>
+            <div class="album-grid">
+              {photos.map(photo => (
+                <figure class="album-photo">
+                  <img
+                    src={photo.src}
+                    width={photo.width}
+                    height={photo.height}
+                    alt={photo.alt}
+                    loading="lazy"
+                    decoding="async"
+                    data-lightbox-src={photo.original}
+                    data-photo-exif={photo.exif}
+                  />
+                  <figcaption hidden={!photo.alt && Boolean(source)}>
+                    {photo.alt && <p>{photo.alt}</p>}
+                    {photo.sources.map(photoSource => (
+                      <a
+                        data-photo-source
+                        href={photoSource.url}
+                        hidden={Boolean(source)}
+                        title={`阅读原文：${photoSource.title}`}
+                      >
+                        {photoSource.title}
+                      </a>
+                    ))}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        );
+      })
     )
   }
 </div>
@@ -70,22 +89,26 @@ const groups = groupAlbumPhotos(photos);
     padding-block: 3rem;
     color: var(--foreground-muted);
   }
-  .album-date {
-    margin-bottom: 3rem;
+  .album-date + .album-date {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
   }
   .album-date-heading {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
     margin-bottom: 1rem;
   }
   .album-date-heading h2 {
     font-size: 1.25rem;
     font-weight: 600;
   }
-  .album-date-heading > span {
-    font-size: 0.75rem;
+  .album-date-heading a:hover {
+    color: var(--accent-strong);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .album-date-heading p {
+    margin-top: 0.3rem;
+    font-size: 0.875rem;
     color: var(--foreground-muted);
   }
   .album-grid {
@@ -100,7 +123,7 @@ const groups = groupAlbumPhotos(photos);
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 4px;
+    border-radius: var(--radius-control);
     background: var(--surface-muted);
   }
   .album-photo img:focus-visible {
@@ -113,9 +136,11 @@ const groups = groupAlbumPhotos(photos);
     line-height: 1.7;
   }
   figcaption p {
-    margin: 0 0 0.2rem;
+    margin: 0;
+    color: var(--foreground-muted);
+    overflow-wrap: anywhere;
   }
-  figcaption a {
+  figcaption a:not([hidden]) {
     display: block;
     color: var(--foreground-muted);
     text-decoration: none;

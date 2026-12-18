@@ -388,12 +388,28 @@ describe("processor contract", () => {
     const $ = load(result.html);
     const toolbar = $("[data-code-toolbar]").first();
 
+    expect(toolbar.children().first().hasClass("code-toolbar-controls")).toBe(
+      true
+    );
     expect(toolbar.find("pre code").text()).toBe("const answer = 42;\n");
     expect(toolbar.find("pre").attr("tabindex")).toBe("0");
     expect(toolbar.find("[data-code-language]").text()).toBe("ts");
     expect(
       toolbar.find('[data-copy-button="true"]').attr("hidden")
     ).toBeDefined();
+  });
+
+  it("preserves table semantics inside a keyboard-scrollable page container", async () => {
+    const source = "| 格式 | 用途 |\n| --- | --- |\n| DER | 编码 |";
+    const result = await markdownToHtml(source, {
+      features: markdownFeatures,
+      hastPlugins: pageHastPlugins,
+    });
+    const $ = load(result.html);
+    expect($(".table-scroll").attr("tabindex")).toBe("0");
+    expect($(".table-scroll > table thead th").first().text()).toBe("格式");
+    expect($(".table-scroll > table tbody td").first().text()).toBe("DER");
+    expect(await renderRssMarkdown(source)).not.toContain("table-scroll");
   });
 
   it("keeps figure behavior scoped to image-only paragraphs", async () => {

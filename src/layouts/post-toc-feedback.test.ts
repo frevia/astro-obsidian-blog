@@ -49,15 +49,16 @@ describe("post TOC visibility and active feedback", () => {
   });
 
   it("enhances build-time code toolbar buttons without moving code in the DOM", () => {
-    const source = readFileSync("src/layouts/PostDetails.astro", "utf-8");
+    const source = readFileSync(
+      "src/components/article/ReadingCodeCopy.astro",
+      "utf-8"
+    );
 
-    expect(source).toContain("main.querySelectorAll<HTMLButtonElement>(");
-    expect(source).toContain("'[data-copy-button=\"true\"]'");
-    expect(source).toContain("copyButton.textContent = copyLabel");
-    expect(source).toContain("copyButton.hidden = false");
-    expect(source).toContain("navigator.clipboard.writeText(text)");
-    expect(source).not.toContain("wrapper.appendChild(pre)");
-    expect(source).not.toContain("parent.insertBefore(wrapper, nextSibling)");
+    expect(source).toContain('"[data-copy-button]"');
+    expect(source).toContain("button.hidden = false");
+    expect(source).toContain("navigator.clipboard.writeText(code.textContent");
+    expect(source).not.toContain("appendChild");
+    expect(source).not.toContain("insertBefore");
   });
 
   it("cleans up post-only listeners across ClientRouter navigation", () => {

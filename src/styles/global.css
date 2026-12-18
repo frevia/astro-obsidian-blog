@@ -114,7 +114,8 @@
     @apply mx-auto max-w-app px-4;
   }
 
-  main:where(.publication-shell, .notes-page) section {
+  main:where(.publication-shell, .notes-page) section,
+  main:where(.reading-shell) > section {
     max-width: none;
     padding-inline: 0;
   }
@@ -136,18 +137,23 @@
 }
 
 @utility max-w-app {
-  max-width: 52rem;
+  max-width: calc(var(--reading-measure) + 2rem);
+}
+
+@utility reading-shell {
+  width: 100%;
+  min-width: 0;
+  max-width: calc(var(--reading-measure) + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
 }
 
 @utility publication-shell {
   width: 100%;
-  max-width: 68rem;
+  min-width: 0;
+  max-width: var(--publication-shell-width);
   margin-inline: auto;
-  padding-inline: 1rem;
-
-  @media (min-width: 40rem) {
-    padding-inline: 1.75rem;
-  }
+  padding-inline: var(--page-gutter);
 }
 
 .article-breadcrumbs {
@@ -219,43 +225,11 @@
   will-change: auto;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  &[id] {
-    scroll-margin-top: calc(var(--spacing) * 14 + 15px);
-  }
-}
-
-/* Notes 锚点跟随实际页头高度，避免窄屏固定导航遮挡日期或时间。 */
-.date-group :is(h2, h3)[id] {
-  scroll-margin-top: calc(var(--site-header-height, 4.5rem) + 1rem);
-}
-
-/* Footnotes: default offset */
+:is(h1, h2, h3, h4, h5, h6)[id],
+#article [id],
 .footnote-item[id],
 .footnote-ref[id] {
-  scroll-margin-top: calc(var(--spacing) * 14 + 15px);
-}
-
-#article .footnote-item[id],
-#article .footnote-ref[id],
-#article .footnotes [id] {
-  scroll-margin-top: calc(var(--site-header-height, 0px) + 2px);
-}
-
-#article [id^="fn-"],
-#article [id^="fnref-"],
-#article .footnote-backref,
-#article sup[id^="fnref-"] {
-  scroll-margin-top: calc(var(--site-header-height, 0px) + 2px);
-}
-
-#article :target {
-  scroll-margin-top: calc(var(--site-header-height, 0px) + 2px);
+  scroll-margin-block-start: var(--reading-anchor-offset);
 }
 
 #article sup[id^="fnref-"] {
@@ -1117,19 +1091,19 @@ html[data-navigation-pending] #main-nav {
 
 note-excerpt {
   display: block;
-  scroll-margin-top: calc(var(--site-header-height, 4.5rem) + 1rem);
+  scroll-margin-block-start: var(--reading-anchor-offset);
 }
 
 .note-prose {
   --preview-lines: 5;
   display: flow-root;
-  font-size: 1.0625rem;
-  line-height: 1.85;
+  font-size: var(--reading-font-size);
+  line-height: var(--reading-line-height);
   overflow-wrap: anywhere;
 }
 
 .note-prose > p {
-  margin: 0 0 0.56em;
+  margin: 0 0 0.7em;
 }
 
 .note-prose > :last-child {
@@ -1199,8 +1173,6 @@ note-excerpt[data-collapsed] [data-preview-end] {
   }
   .note-prose {
     --preview-lines: 7;
-    font-size: 1rem;
-    line-height: 1.75;
   }
 }
 

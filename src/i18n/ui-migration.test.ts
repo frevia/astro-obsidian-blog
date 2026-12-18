@@ -99,20 +99,20 @@ describe("UI i18n migration", () => {
     expect(shareLinks).not.toContain("href={`${social.href + URL}`}");
   });
 
-  it("bridges code-copy button labels into PostDetails client script", () => {
-    const source = readSource("src/layouts/PostDetails.astro");
+  it("passes localized code-copy feedback to articles and wiki pages", () => {
+    for (const file of ["PostDetails.astro", "WikiDetails.astro"]) {
+      const source = readSource("src/layouts/" + file);
 
-    expect(source).toContain("const postDetailsLabels = {");
-    expect(source).toContain("data-copy-label={postDetailsLabels.copyCode}");
-    expect(source).toContain(
-      "data-copied-label={postDetailsLabels.copiedCode}"
-    );
-    expect(source).toContain("const copyLabel = main.dataset.copyLabel;");
-    expect(source).toContain("const copiedLabel = main.dataset.copiedLabel;");
-    expect(source).toContain("if (!copyLabel || !copiedLabel) return;");
-    expect(source).not.toContain('copyButton.textContent = "复制"');
-    expect(source).not.toContain('copyButton.textContent = "已复制"');
-    expect(source).not.toContain('"Copy"');
-    expect(source).not.toContain('"Copied"');
+      expect(source).toContain("data-copy-label={t.post.copyCode}");
+      expect(source).toContain("data-copied-label={t.post.copiedCode}");
+      expect(source).toContain(
+        "data-copy-failed-label={t.post.copyCodeFailed}"
+      );
+      expect(source).toContain("<ReadingCodeCopy />");
+    }
+
+    const copy = readSource("src/components/article/ReadingCodeCopy.astro");
+    expect(copy).toContain("labels.copiedLabel");
+    expect(copy).toContain("labels.copyFailedLabel");
   });
 });

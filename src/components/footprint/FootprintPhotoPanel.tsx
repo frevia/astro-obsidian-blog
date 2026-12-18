@@ -37,7 +37,12 @@ export default function FootprintPhotoPanel({
     (focusClose ? closeRef.current : panelRef.current)?.focus({
       preventScroll: true,
     });
-    if (window.matchMedia("(max-width: 767px)").matches) {
+    if (
+      window.matchMedia("(max-width: 767px)").matches ||
+      panelRef.current
+        ?.closest(".footprint-map-body")
+        ?.querySelector(".footprint-map-error")
+    ) {
       closeRef.current?.scrollIntoView({ block: "nearest" });
     }
     const onKeydown = (event: KeyboardEvent) => {
@@ -66,7 +71,12 @@ export default function FootprintPhotoPanel({
     >
       <header className="footprint-photo-panel-header">
         <div>
-          <h3 id="footprint-photo-title">{selectedPhotos.length} 张照片</h3>
+          <h3 id="footprint-photo-title">{name}</h3>
+          <p>
+            {selectedPhotos.length
+              ? selectedPhotos.length + " 张照片"
+              : "暂无照片"}
+          </p>
         </div>
         <button
           ref={closeRef}

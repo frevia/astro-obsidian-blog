@@ -1,0 +1,84 @@
+---
+import type { CollectionEntry } from "astro:content";
+import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
+import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
+import { SITE } from "@/config";
+import { tplStr, useTranslations } from "@/i18n";
+import { getPath } from "@/utils/getPath";
+import type { PostFollowup } from "@/utils/postFollowup";
+
+interface Props {
+  followup: PostFollowup<CollectionEntry<"blog">>;
+}
+
+const { followup } = Astro.props;
+const t = useTranslations(SITE.lang).post;
+const series = followup.kind === "series";
+const heading = series
+  ? tplStr(t.continueSeries, { series: followup.name })
+  : t.relatedPosts;
+const links = series
+  ? [
+      { post: followup.previous, label: t.previousPost, rel: "prev" },
+      { post: followup.next, label: t.nextPost, rel: "next" },
+    ]
+  : followup.posts.map(post => ({ post, label: "", rel: undefined }));
+---
+
+<nav
+  class="post-followup mt-8 border-t border-border pt-4"
+  aria-labelledby="post-followup-title"
+  data-pagefind-ignore
+>
+  <h2 id="post-followup-title" class="text-heading text-lg font-semibold">
+    {heading}
+  </h2>
+  <ul class="post-followup-list mt-3 grid gap-2">
+    {
+      links.map(
+        ({ post, label, rel }) =>
+          post && (
+            <li class="min-w-0">
+              <a
+                href={getPath(post.id, post.filePath)}
+                {rel}
+                data-astro-prefetch="hover"
+                class="focus-outline group flex h-full min-h-11 items-start gap-2 rounded-lg border border-border px-3 py-3 hover:bg-accent/5"
+              >
+                {rel === "prev" && (
+                  <IconChevronLeft
+                    class="mt-0.5 size-4 shrink-0 rtl:rotate-180"
+                    aria-hidden="true"
+                  />
+                )}
+                <span class="min-w-0 grow wrap-anywhere">
+                  {label && (
+                    <span class="mb-1 block text-xs text-foreground-muted">
+                      {label}
+                    </span>
+                  )}
+                  <span class="text-heading font-medium group-hover:text-accent-strong">
+                    {post.data.title}
+                  </span>
+                </span>
+                {rel !== "prev" && (
+                  <IconChevronRight
+                    class="mt-0.5 size-4 shrink-0 rtl:rotate-180"
+                    aria-hidden="true"
+                  />
+                )}
+              </a>
+            </li>
+          )
+      )
+    }
+  </ul>
+</nav>
+
+<style>
+  @media (min-width: 40rem) {
+    .post-followup-list:has(li + li) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

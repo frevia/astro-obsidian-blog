@@ -13,13 +13,15 @@ describe("header navigation layout", () => {
     expect(source).toContain("lg:justify-self-end");
   });
 
-  it("exposes direct links after the footprint menu with site flags intact", () => {
+  it("links directly to the footprint section with site flags intact", () => {
     const source = readFileSync("src/components/Header.astro", "utf-8");
     const items = source
       .split("const navItems = [")[1]
       .split("const headerLabels")[0];
-    expect(items.match(/items: \[/g)).toHaveLength(1);
-    expect(items).toContain("label: t.nav.footprint");
+    expect(items).toContain('{ href: "/footprint", label: t.nav.footprint }');
+    expect(items).not.toContain('href: "/album"');
+    expect(items).not.toContain("items: [");
+    expect(source).not.toContain("nav-disclosure");
     expect(items).not.toContain("t.nav.more");
     expect(items).not.toContain("/archives");
     expect(items).toMatch(
@@ -50,12 +52,6 @@ describe("header navigation layout", () => {
     );
     expect(source).toContain('class="hidden lg:flex lg:items-center"');
     expect(source).toContain("syncMenuState(false)");
-    expect(source).toContain('class="nav-disclosure relative"');
-    expect(source).toContain("closeDisclosures(true)");
-    expect(source).toContain("group.querySelector('a[aria-current=\"page\"]')");
-    expect(source).toContain(
-      'document.addEventListener("astro:after-swap", () => closeDisclosures())'
-    );
     expect(source).toContain(
       "max-h-[calc(100dvh-var(--header-top-height,5rem)-2rem)]"
     );

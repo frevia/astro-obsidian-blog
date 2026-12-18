@@ -209,12 +209,19 @@
       var(--page-accent-soft);
   }
 
-  .article-reading-body {
-    --article-reading-gap: clamp(1.15rem, 2vw, 1.75rem);
-  }
-
-  .article-reading-body > :where(p, ul, ol, blockquote, pre, table, figure) {
-    margin-block: var(--article-reading-gap);
+  .article-reading-body
+    > :where(
+      p,
+      ul,
+      ol,
+      blockquote,
+      pre,
+      table,
+      figure,
+      .table-scroll,
+      .code-toolbar
+    ) {
+    margin-block: var(--article-reading-gap, 1em);
   }
 
   .article-reading-body img {
@@ -517,23 +524,13 @@
   .article-hero-cover {
     max-height: min(30vh, 13rem);
   }
-
-  .article-reading-body {
-    --article-reading-gap: 1rem;
-  }
 }
 
 .article-page #article {
   margin-block-start: 1.125rem;
-  font-size: 1.0625rem;
-  line-height: 1.9;
-  --article-reading-gap: 1.125em;
-}
-
-@media (min-width: 48rem) {
-  .article-page #article {
-    font-size: 1.125rem;
-  }
+  font-size: var(--reading-font-size);
+  line-height: var(--reading-line-height);
+  --article-reading-gap: 1em;
 }
 
 .article-tools {
@@ -584,7 +581,7 @@
   font-family: var(--font-serif);
   color: var(--heading);
   font-weight: 600;
-  margin-block: 1.8em 0.625em;
+  margin-block: 1.5em 0.5em;
 }
 
 .reading-page #article > h2 {
@@ -593,6 +590,17 @@
 
 .reading-page #article > h3 {
   font-size: clamp(1.1875rem, 1.8vw, 1.375rem);
+  margin-block-start: 1.25em;
+}
+
+.article-page #article > hr {
+  margin-block: clamp(1.5rem, 3vw, 2.125rem);
+}
+
+.reading-page #article .rehype-figure figcaption {
+  color: var(--foreground-muted);
+  font-size: 0.875rem;
+  opacity: 1;
 }
 
 .reading-page #article > :is(h2, h3, h4):first-child {
@@ -606,10 +614,11 @@
 .reading-page #article > p {
   text-wrap: pretty;
   line-break: strict;
+  overflow-wrap: anywhere;
 }
 
 .article-page #article :is(h2, h3, h4)[id] {
-  scroll-margin-top: calc(var(--site-header-height, 4.5rem) + 1rem);
+  scroll-margin-block-start: var(--reading-anchor-offset);
 }
 
 .article-page .article-hero:not(.article-hero--framed) {

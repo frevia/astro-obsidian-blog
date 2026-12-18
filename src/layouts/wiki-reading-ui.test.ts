@@ -26,10 +26,13 @@ describe("wiki reading UI", () => {
     );
 
     expect(source).toContain('class="app-prose article-reading-body');
-    expect(source).toContain("w-full max-w-app px-4");
+    expect(source).toContain(
+      "wiki-entry article-page reading-page page-shell reading-shell"
+    );
     expect(source).toContain("inlineOnMobile");
     expect(source).toContain('class="article-tools"');
     expect(source).toContain("<ReadingNavigation");
+    expect(source).toContain("<ReadingCodeCopy />");
     expect(source).not.toContain("scrollActiveIntoView={false}");
     expect(source).not.toContain(legacyTocClass);
     expect(source).not.toContain(legacyRelationsClass);

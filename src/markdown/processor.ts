@@ -22,6 +22,7 @@ import {
   highlightPlugin,
   mathPlugin,
   publicVideoPlugin,
+  tableScrollPlugin,
 } from "./plugins/presentation";
 
 export interface MarkdownRenderOptions {
@@ -50,6 +51,7 @@ export const pageHastPlugins: HastPluginDefinition[] = [
   highlightPlugin,
   mathPlugin,
   codeToolbarPlugin,
+  tableScrollPlugin,
   publicVideoPlugin,
   figurePlugin,
   journalHastPlugin,

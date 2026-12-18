@@ -1,0 +1,51 @@
+---
+import { SITE } from "@/config";
+import { useTranslations } from "@/i18n";
+import { withBase } from "@/utils/withBase";
+import ArticleLightbox from "@/components/ArticleLightbox.astro";
+import Footer from "@/components/Footer.astro";
+import Header from "@/components/Header.astro";
+import Layout from "./Layout.astro";
+import Main from "./Main.astro";
+
+interface Props {
+  active: "map" | "album";
+}
+
+const { active } = Astro.props;
+const t = useTranslations(SITE.lang).nav;
+const links = [
+  { view: "map", href: "/footprint", label: t.footprintMap },
+  { view: "album", href: "/album", label: t.travelAlbum },
+];
+const title =
+  active === "album" ? t.travelAlbum + " · " + t.footprint : t.footprint;
+---
+
+<Layout title={`${title} | ${SITE.title}`}>
+  <Header />
+  <Main
+    pageTitle={t.footprint}
+    pageDesc="行到水穷处，坐看云起时。—— 王维《终南别业》"
+  >
+    <nav class="section-nav" aria-label={t.footprint}>
+      <ul class="section-links">
+        {
+          links.map(({ view, href, label }) => (
+            <li>
+              <a
+                href={withBase(href)}
+                aria-current={view === active ? "page" : undefined}
+              >
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <slot />
+  </Main>
+  <ArticleLightbox />
+  <Footer />
+</Layout>

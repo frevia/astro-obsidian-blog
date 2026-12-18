@@ -20,10 +20,7 @@ export type Props = StringTitleProp | ArrayTitleProp;
 const { props } = Astro;
 ---
 
-<main
-  id="main-content"
-  class="page-main page-shell publication-shell mt-6 pb-8"
->
+<main id="main-content" class="page-main page-shell publication-shell pb-8">
   <ArchiveHero
     description={props.pageDesc}
     descriptionClass={props.pageDescClass}

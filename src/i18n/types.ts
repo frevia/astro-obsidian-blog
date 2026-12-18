@@ -11,12 +11,12 @@ export interface UIStrings {
     search: string;
     fragments: string;
     footprint: string;
+    footprintMap: string;
     album: string;
     feeds: string;
     mainLabel: string;
     mobileLabel: string;
     rssFeed: string;
-    mapFootprint: string;
     travelAlbum: string;
     recentComments: string;
   };
@@ -32,11 +32,14 @@ export interface UIStrings {
     editPage: string;
     previousPost: string;
     nextPost: string;
+    continueSeries: string;
+    relatedPosts: string;
     tocTitle: string;
     journalContents: string;
     articleContents: string;
     copyCode: string;
     copiedCode: string;
+    copyCodeFailed: string;
     wikilinksTitle: string;
     wikilinksOutgoing: string;
     wikilinksBacklinks: string;

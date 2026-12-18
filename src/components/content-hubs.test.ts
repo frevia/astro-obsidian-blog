@@ -63,7 +63,7 @@ describe("content hub presentation contracts", () => {
     expect(homeEditorial).not.toContain("fragments.map((preview, index)");
   });
 
-  it("aligns the footer with browsing pages while keeping reading widths", () => {
+  it("uses the same reading measure for the main content and footer", () => {
     for (const file of [
       "src/components/Footer.astro",
       "src/layouts/Main.astro",
@@ -76,14 +76,21 @@ describe("content hub presentation contracts", () => {
       "src/layouts/PostDetails.astro",
       "src/pages/notes/index.astro",
       "src/pages/notes/[...page].astro",
+      "src/layouts/WikiDetails.astro",
+      "src/pages/comments.astro",
+      "src/pages/feeds/index.astro",
     ]) {
       const main = read(file).split("<main")[1].split(">")[0];
-      expect(main).toMatch(/\bw-full\b/);
-      expect(main).toMatch(/\bmax-w-app\b/);
-      expect(main).toMatch(/\bpx-4\b/);
+      expect(main).toContain("reading-shell");
       expect(main).not.toContain("publication-shell");
+      expect(read(file)).toContain("<Footer reading />");
     }
-    expect(read("src/layouts/WikiDetails.astro")).toContain("max-w-app");
+    expect(read("src/components/Footer.astro")).toContain(
+      'reading ? "reading-shell" : "publication-shell"'
+    );
+    expect(read("src/styles/global.css")).toMatch(
+      /@utility reading-shell\s*\{[^}]*max-width: calc\(var\(--reading-measure\) \+ 2 \* var\(--page-gutter\)\);/s
+    );
   });
 
   it("shares the page heading and one tab layout across sections", () => {

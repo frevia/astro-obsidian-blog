@@ -5,7 +5,6 @@
   --footprint-accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
   --footprint-panel: color-mix(in oklab, var(--surface) 88%, var(--background));
   --footprint-pin: #3498ed;
-  margin-top: 1rem;
   padding-inline: 0;
 }
 
@@ -24,6 +23,7 @@ html[data-theme="dark"] .footprint-explorer {
 
 .footprint-overview {
   display: flex;
+  max-width: none;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -179,7 +179,7 @@ html[data-theme="dark"] .footprint-explorer {
 
 .footprint-map-frame {
   position: relative;
-  height: clamp(28rem, 72svh, 52rem);
+  height: var(--footprint-map-height, clamp(18rem, 52svh, 30rem));
   overflow: hidden;
   border-radius: var(--radius-card);
   background: var(--background);
@@ -196,6 +196,11 @@ html[data-theme="dark"] .footprint-explorer {
   background: var(--footprint-map-background);
   color-scheme: light;
   isolation: isolate;
+}
+
+/* AMap can place its transparent iframe over the canvas after a route swap. */
+.footprint-amap > iframe[src="javascript:void(0)"] {
+  pointer-events: none;
 }
 
 html[data-theme="dark"] .footprint-amap {
@@ -237,6 +242,10 @@ html[data-theme="dark"] .footprint-amap {
   color: var(--foreground-muted);
   font-size: 0.6875rem;
   line-height: 1.6;
+}
+
+.footprint-explorer:has(.footprint-map-error) .footprint-map-help {
+  display: none;
 }
 
 .footprint-map-help svg {
@@ -314,25 +323,138 @@ html[data-theme="dark"] .footprint-amap {
   transform: translateY(-2px) scale(1.1);
 }
 
-.footprint-fallback-links {
+.footprint-map-grid {
   display: grid;
-  gap: 0.75rem;
-  padding: 1rem;
-  color: var(--accent);
-  list-style: disc inside;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.footprint-map-frame:has(.footprint-map-error) {
+  height: auto;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.footprint-map-frame:has(.footprint-map-error) .footprint-amap {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.footprint-map-frame:has(.footprint-map-error) .footprint-map-toolbar {
+  display: none;
+}
+
+.footprint-map-frame .footprint-map-error {
+  position: static;
+  display: block;
+  max-width: none;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0.875rem 1rem;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.875rem;
+}
+
+.footprint-map-grid:has(.footprint-map-error) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.footprint-map-grid:has(.footprint-map-error) .footprint-photo-panel {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-height: 26rem;
+  margin-top: 0.75rem;
+  box-shadow: none;
+}
+
+.footprint-place-rail {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 0.875rem;
+}
+
+.footprint-place-rail h3 {
+  margin-bottom: 0.5rem;
+  color: var(--heading);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.footprint-place-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.footprint-place-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.footprint-place-button {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.375rem 0.5rem;
+  flex-wrap: wrap;
+  border-radius: var(--radius-control);
+  padding: 0.55rem 0.45rem;
+  color: var(--heading);
+  text-align: start;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.footprint-place-button:focus-visible,
+.footprint-place-list a:focus-visible {
+  outline-offset: -2px;
+}
+
+.footprint-place-button[aria-expanded="true"] {
+  color: var(--accent-strong);
+  background: var(--accent-softer);
+}
+
+.footprint-place-date {
+  color: var(--foreground-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.footprint-place-list a {
+  display: block;
+  margin: 0.125rem 0.45rem 0.625rem;
+  color: var(--accent-strong);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 56rem) {
+  .footprint-map-grid {
+    --footprint-map-height: clamp(27rem, 60svh, 39rem);
+    grid-template-columns: minmax(0, 1fr) minmax(15.5rem, 27%);
+    align-items: start;
+  }
+
+  .footprint-place-list {
+    max-height: calc(var(--footprint-map-height) - 4rem);
+  }
 }
 
 .footprint-amap a:focus-visible,
 .footprint-marker-icon-wrap:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-
-@media (max-width: 480px) {
-  .footprint-map-frame {
-    height: 65svh;
-    min-height: 22rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

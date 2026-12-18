@@ -4,7 +4,8 @@ import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import Calendar from "./Calendar";
-import FootprintMap, { wheelZoomDelta } from "./FootprintMap";
+import FootprintMap from "./FootprintMap";
+import { wheelZoomDelta } from "./footprint/mapWheelZoom";
 
 describe("calendar and footprint visual integration", () => {
   it("renders the compact calendar entry as a today panel with day context", () => {
@@ -28,7 +29,7 @@ describe("calendar and footprint visual integration", () => {
     expect(html).toContain("2024年2月29日");
   });
 
-  it("renders a map without a side rail even when a place has no articles", () => {
+  it("renders the place directory even when a place has no articles", () => {
     const html = renderToStaticMarkup(
       React.createElement(FootprintMap, {
         places: [
@@ -40,8 +41,9 @@ describe("calendar and footprint visual integration", () => {
     );
     expect(html).toContain("交互式足迹地图");
     expect(html).toContain("适配全部地点");
-    expect(html).not.toContain("<aside");
-    expect(html).not.toContain("footprint-place-rail");
+    expect(html).toContain("footprint-place-rail");
+    expect(html).toContain("杭州");
+    expect(html).toContain("上海");
   });
 
   it("keeps a cover-style empty state before any footprint location exists", () => {
@@ -54,7 +56,6 @@ describe("calendar and footprint visual integration", () => {
     expect(source).toContain("这里还没有地点");
     expect(source).toContain("正在准备地图图层");
     expect(source).toContain("交互式足迹地图");
-    expect(source).not.toContain("data-footprint-place-rail");
   });
 
   it("keeps photo panel navigation and map failure links", () => {
@@ -63,7 +64,8 @@ describe("calendar and footprint visual integration", () => {
       "utf-8"
     );
 
-    expect(source).toContain('aria-label="足迹文章"');
+    expect(source).toContain('aria-labelledby="footprint-places-title"');
+    expect(source).toContain("selectFromDirectory");
     const panel = readFileSync(
       resolve(import.meta.dirname, "footprint/FootprintPhotoPanel.tsx"),
       "utf-8"

@@ -34,7 +34,13 @@ describe("base path integration", () => {
     expect(layout).toContain('withBase("/rss.xml")');
 
     const header = source("src/components/Header.astro");
-    expect(header).toContain("stripBase(Astro.url.pathname)");
+    expect(header).toContain("isHeaderPathActive(Astro.url.pathname, href)");
+    expect(source("src/utils/headerNavigation.ts")).toContain(
+      "stripBase(pathname)"
+    );
+    expect(source("src/layouts/FootprintLayout.astro")).toContain(
+      "href={withBase(href)}"
+    );
     expect(header).toContain('withBase("/header-logo.png")');
     expect(header).toContain("href={withBase(item.href)}");
     expect(header).toContain('href={withBase("/rss.xml")}');

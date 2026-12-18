@@ -111,7 +111,7 @@ export default function RecentComments({
                       </time>
                     )}
                   </div>
-                  <p className="line-clamp-3 min-w-0 text-[1.0625rem] leading-relaxed text-foreground">
+                  <p className="line-clamp-3 min-w-0 text-(length:--reading-font-size) leading-(--reading-line-height) text-foreground">
                     {comment.commentText || "[图片或附件]"}
                   </p>
                   <p className="flex min-w-0 items-baseline gap-2 text-sm text-foreground-muted">

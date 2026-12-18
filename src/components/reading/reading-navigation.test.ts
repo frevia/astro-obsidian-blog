@@ -128,7 +128,10 @@ describe("shared reading navigation", () => {
     expect(source).toContain("max-height: min(10rem, 22vh)");
     expect(source).toContain("flex: none");
     expect(source).toContain("overflow-y: auto");
-    expect(source).toContain("left: calc(50% + 26.5rem)");
+    expect(source).toContain("padding-inline-end: calc(");
+    expect(source).toContain(
+      "50% + var(--reading-spread) / 2 - var(--reading-rail-width)"
+    );
     expect(source).toContain("@media (min-width: 1300px)");
     expect(source).toContain(".reading-navigation-mobile-panel--split");
     expect(source).not.toContain(".toc-link");

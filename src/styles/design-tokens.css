@@ -1,3 +1,27 @@
+/* Page measures and reading rhythm work the same in both themes. */
+:root {
+  --reading-measure: 50rem;
+  --publication-shell-width: 68rem;
+  --page-gutter: 1rem;
+  --page-start-gap: clamp(1.125rem, 2vw, 1.5rem);
+  --detail-start-gap: clamp(0.75rem, 2vw, 1.25rem);
+  --reading-font-size: 1.0625rem;
+  --reading-line-height: 1.85;
+  --reading-anchor-offset: calc(var(--site-header-height, 4.5rem) + 1rem);
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --page-gutter: 1.75rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --reading-font-size: 1.125rem;
+  }
+}
+
 /* Shared editorial palette and surfaces. */
 :root,
 html[data-theme="light"] {
@@ -94,6 +118,11 @@ html[data-theme="dark"] {
   .page-shell {
     position: relative;
     isolation: isolate;
+    margin-block-start: var(--page-start-gap);
+  }
+
+  .page-shell:has(> .article-breadcrumbs) {
+    margin-block-start: var(--detail-start-gap);
   }
 
   .page-intro {

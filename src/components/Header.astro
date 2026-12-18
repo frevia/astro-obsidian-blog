@@ -11,39 +11,20 @@ import IconRss from "@/assets/icons/IconRss.svg";
 import LinkButton from "./LinkButton.astro";
 import { SITE, config } from "@/config";
 import { useTranslations } from "@/i18n";
-import { stripBase, withBase } from "@/utils/withBase";
+import { withBase } from "@/utils/withBase";
+import { isHeaderPathActive } from "@/utils/headerNavigation";
 
 const t = useTranslations(SITE.lang);
 const useClientRouterTransitions =
   config.features.viewTransitions === "client-router";
 
-// Remove trailing slash from current pathname if exists
-const pathname = stripBase(Astro.url.pathname);
-const currentPath =
-  pathname.endsWith("/") && pathname !== "/" ? pathname.slice(0, -1) : pathname;
-
-const isActive = (path: string) => {
-  const currentPathArray = currentPath.split("/").filter(p => p.trim());
-  const pathArray = path.split("/").filter(p => p.trim());
-
-  return (
-    currentPath === path ||
-    currentPathArray[0] === pathArray[0] ||
-    (path === "/posts" && currentPath === "/tags")
-  );
-};
+const isActive = (href: string) => isHeaderPathActive(Astro.url.pathname, href);
 
 const navItems = [
   { href: "/posts", label: t.nav.posts },
   { href: "/notes", label: t.nav.fragments },
   { href: "/wiki", label: t.nav.wiki },
-  {
-    label: t.nav.footprint,
-    items: [
-      { href: "/footprint", label: t.nav.mapFootprint },
-      { href: "/album", label: t.nav.travelAlbum },
-    ],
-  },
+  { href: "/footprint", label: t.nav.footprint },
   { href: "/feeds", label: t.nav.feeds },
   ...(SITE.comments.enabled
     ? [{ href: "/comments", label: t.nav.recentComments }]
@@ -112,64 +93,22 @@ const headerLabels = {
       >
         <ul class="flex items-center gap-2.5">
           {
-            navItems.map(item =>
-              !item.items ? (
-                <li>
-                  <a
-                    href={withBase(item.href)}
-                    data-nav-path={item.href}
-                    data-astro-prefetch="hover"
-                    aria-current={isActive(item.href) ? "page" : undefined}
-                    class:list={[
-                      "rounded-md px-2 py-2 text-base font-medium whitespace-nowrap text-foreground/85 transition-colors duration-200 hover:text-accent",
-                      { "active-nav": isActive(item.href) },
-                    ]}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ) : (
-                <li>
-                  <details class="nav-disclosure relative">
-                    <summary
-                      class:list={[
-                        "nav-disclosure-summary flex h-11 cursor-pointer list-none items-center gap-1 rounded-md px-3 text-base font-medium whitespace-nowrap text-foreground/85 transition-colors hover:text-accent [&::-webkit-details-marker]:hidden",
-                        {
-                          "active-nav": item.items.some(child =>
-                            isActive(child.href)
-                          ),
-                        },
-                      ]}
-                    >
-                      {item.label}
-                      <span aria-hidden="true" class="text-xs">
-                        ▾
-                      </span>
-                    </summary>
-                    <ul class="absolute top-full left-0 z-50 mt-1 min-w-48 rounded-lg border border-border/70 bg-surface-elevated p-2 shadow-lg">
-                      {item.items.map(child => (
-                        <li>
-                          <a
-                            href={withBase(child.href)}
-                            data-nav-path={child.href}
-                            data-astro-prefetch="hover"
-                            aria-current={
-                              isActive(child.href) ? "page" : undefined
-                            }
-                            class:list={[
-                              "block min-h-11 rounded-md px-3 py-3 text-sm text-foreground/85 hover:bg-surface hover:text-accent",
-                              { "active-nav": isActive(child.href) },
-                            ]}
-                          >
-                            {child.label}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                </li>
-              )
-            )
+            navItems.map(item => (
+              <li>
+                <a
+                  href={withBase(item.href)}
+                  data-nav-path={item.href}
+                  data-astro-prefetch="hover"
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  class:list={[
+                    "rounded-md px-2 py-2 text-base font-medium whitespace-nowrap text-foreground/85 transition-colors duration-200 hover:text-accent",
+                    { "active-nav": isActive(item.href) },
+                  ]}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
           }
         </ul>
       </nav>
@@ -301,45 +240,19 @@ const headerLabels = {
         ]}
       >
         {
-          navItems.map(item =>
-            !item.items ? (
-              <li>
-                <a
-                  href={withBase(item.href)}
-                  data-nav-path={item.href}
-                  data-astro-prefetch="hover"
-                  aria-current={isActive(item.href) ? "page" : undefined}
-                  class:list={{ "active-nav": isActive(item.href) }}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ) : (
-              <li class="my-2 border-y border-border/70 py-2">
-                <p class="px-4 py-2 text-xs font-semibold text-foreground/60">
-                  {item.label}
-                </p>
-                <ul>
-                  {item.items.map(child => (
-                    <li>
-                      <a
-                        href={withBase(child.href)}
-                        data-nav-path={child.href}
-                        data-astro-prefetch="hover"
-                        aria-current={isActive(child.href) ? "page" : undefined}
-                        class:list={[
-                          "block min-h-11 rounded-md border border-transparent px-4 py-3 text-base text-foreground/85 hover:border-border/70 hover:text-accent focus-visible:border-border/70",
-                          { "active-nav": isActive(child.href) },
-                        ]}
-                      >
-                        {child.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            )
-          )
+          navItems.map(item => (
+            <li>
+              <a
+                href={withBase(item.href)}
+                data-nav-path={item.href}
+                data-astro-prefetch="hover"
+                aria-current={isActive(item.href) ? "page" : undefined}
+                class:list={{ "active-nav": isActive(item.href) }}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
         }
         <li class="mt-2 border-t border-border/70 pt-2">
           <div class="grid grid-cols-2 items-center gap-2">
@@ -382,6 +295,8 @@ const headerLabels = {
 </header>
 
 <script>
+  import { isHeaderPathActive } from "@/utils/headerNavigation";
+
   let lastFocusedElement: HTMLElement | null = null;
   let previousBodyOverflow = "";
 
@@ -410,44 +325,16 @@ const headerLabels = {
   }
 
   function syncActiveNavigation() {
-    const normalizePath = (value: string) => {
-      const path = value.replace(/\/+$/, "");
-      return path || "/";
-    };
-    const current = normalizePath(window.location.pathname);
-
     document
       .querySelectorAll<HTMLAnchorElement>("a[data-nav-path]")
       .forEach(link => {
-        const target = normalizePath(new URL(link.href).pathname);
-        const isCurrent =
-          current === target ||
-          (link.dataset.navPath === "/posts" &&
-            current === target.replace(/\/posts$/, "/tags")) ||
-          (link.dataset.navPath !== "/" && current.startsWith(`${target}/`));
-
+        const isCurrent = isHeaderPathActive(
+          window.location.pathname,
+          link.dataset.navPath ?? ""
+        );
         link.classList.toggle("active-nav", isCurrent);
         if (isCurrent) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
-      });
-    document
-      .querySelectorAll<HTMLDetailsElement>(".nav-disclosure")
-      .forEach(group => {
-        group
-          .querySelector("summary")
-          ?.classList.toggle(
-            "active-nav",
-            Boolean(group.querySelector('a[aria-current="page"]'))
-          );
-      });
-  }
-
-  function closeDisclosures(focus = false) {
-    document
-      .querySelectorAll<HTMLDetailsElement>(".nav-disclosure[open]")
-      .forEach(group => {
-        group.open = false;
-        if (focus) group.querySelector("summary")?.focus();
       });
   }
 
@@ -515,35 +402,12 @@ const headerLabels = {
   enforceFixedHeader();
   syncActiveNavigation();
   toggleNav();
-  document.addEventListener("click", event => {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const disclosure = target.closest<HTMLDetailsElement>(".nav-disclosure");
-    if (!disclosure) closeDisclosures();
-    else if (target.closest("summary") && !disclosure.open) {
-      document
-        .querySelectorAll<HTMLDetailsElement>(".nav-disclosure[open]")
-        .forEach(group => {
-          if (group !== disclosure) group.open = false;
-        });
-    }
-  });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-      const opened = document.querySelector<HTMLDetailsElement>(
-        ".nav-disclosure[open]"
-      );
-      if (opened) {
-        event.preventDefault();
-        closeDisclosures(true);
-      }
-      const button = document.querySelector<HTMLButtonElement>(
-        '#menu-btn[aria-expanded="true"]'
-      );
-      button?.click();
-    }
+    if (event.key !== "Escape") return;
+    document
+      .querySelector<HTMLButtonElement>('#menu-btn[aria-expanded="true"]')
+      ?.click();
   });
-  document.addEventListener("astro:after-swap", () => closeDisclosures());
 
   // Runs on view transitions navigation
   document.addEventListener("astro:page-load", enforceFixedHeader);

@@ -9,10 +9,11 @@ import Tag from "@/components/Tag.astro";
 import BackToTopButton from "@/components/BackToTopButton.astro";
 import { getPath } from "@/utils/getPath";
 import { getBlogSection } from "@/utils/blogSection";
+import { selectPostFollowup } from "@/utils/postFollowup";
+import PostFollowup from "@/components/article/PostFollowup.astro";
 import { withBase } from "@/utils/withBase";
 import { slugifyStr } from "@/utils/slugify";
 import { toTransitionName } from "@/utils/toTransitionName";
-import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
 import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
 import { SITE } from "@/config";
 import MediaCard from "../components/MediaCard.astro";
@@ -23,6 +24,7 @@ import ArticleHero from "@/components/article/ArticleHero.astro";
 import ArticlePlaces from "@/components/article/ArticlePlaces.astro";
 import JournalHero from "@/components/article/JournalHero.astro";
 import ReadingNavigation from "@/components/reading/ReadingNavigation.astro";
+import ReadingCodeCopy from "@/components/article/ReadingCodeCopy.astro";
 import {
   getArticleAccent,
   getArticleAccentStyle,
@@ -113,26 +115,8 @@ const layoutProps = {
   scrollSmooth: true,
 };
 
-/* ========== Prev/Next Posts ========== */
-
-const allPosts = posts.map(({ data: { title }, id, filePath }) => ({
-  id,
-  title,
-  filePath,
-}));
-
-const currentPostIndex = allPosts.findIndex(a => a.id === post.id);
-
-const prevPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
-const nextPost =
-  currentPostIndex !== allPosts.length ? allPosts[currentPostIndex + 1] : null;
-
 const postDetailsLabels = {
   tocTitle: isJournal ? t.post.journalContents : t.post.articleContents,
-  previousPost: t.post.previousPost,
-  nextPost: t.post.nextPost,
-  copyCode: t.post.copyCode,
-  copiedCode: t.post.copiedCode,
   wikilinksTitle: t.post.wikilinksTitle,
   wikilinksOutgoing: t.post.wikilinksOutgoing,
   wikilinksBacklinks: t.post.wikilinksBacklinks,
@@ -146,6 +130,11 @@ const [commentsMissingTwikooBefore, commentsMissingTwikooAfter = ""] =
 const wikilinkGraph = buildWikilinkGraph(posts);
 const outgoingWikilinks = wikilinkGraph.outgoing.get(post.id) ?? [];
 const backlinks = wikilinkGraph.backlinks.get(post.id) ?? [];
+const followup = selectPostFollowup(
+  post,
+  posts,
+  [...outgoingWikilinks, ...backlinks].map(reference => reference.id)
+);
 const hasReadingNavigation =
   tocHeadings.length > 0 ||
   outgoingWikilinks.length > 0 ||
@@ -158,15 +147,16 @@ const readingSummary = isJournal ? undefined : summary;
   <main
     id="main-content"
     class:list={[
-      "article-page page-shell mx-auto mt-3 w-full max-w-app px-4 pb-24 before:content-none sm:mt-5 sm:pb-12",
+      "article-page page-shell reading-shell pb-24 before:content-none sm:pb-12",
       isJournal ? "journal-page" : "reading-page",
     ]}
     style={articleAccentStyle}
     data-content-kind={articleAccent.key}
     data-pagefind-body
     data-pagefind-weight="5"
-    data-copy-label={postDetailsLabels.copyCode}
-    data-copied-label={postDetailsLabels.copiedCode}
+    data-copy-label={t.post.copyCode}
+    data-copied-label={t.post.copiedCode}
+    data-copy-failed-label={t.post.copyCodeFailed}
   >
     <nav
       class="article-breadcrumbs"
@@ -250,6 +240,8 @@ const readingSummary = isJournal ? undefined : summary;
       )
     }
 
+    {followup && <PostFollowup {followup} />}
+
     <hr class="my-8 border-dashed" />
 
     <EditPost class="sm:hidden" {hideEditPost} {post} />
@@ -273,43 +265,10 @@ const readingSummary = isJournal ? undefined : summary;
     />
 
     <BackToTopButton />
-
-    <!-- Previous/Next Post Buttons -->
-    <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-      {
-        prevPost && (
-          <a
-            href={getPath(prevPost.id, prevPost.filePath)}
-            data-astro-prefetch="hover"
-            class="flex w-full gap-1 hover:opacity-75"
-          >
-            <IconChevronLeft class="inline-block flex-none rtl:rotate-180" />
-            <div>
-              <span>{postDetailsLabels.previousPost}</span>
-              <div class="text-sm text-accent-strong">{prevPost.title}</div>
-            </div>
-          </a>
-        )
-      }
-      {
-        nextPost && (
-          <a
-            href={getPath(nextPost.id, nextPost.filePath)}
-            data-astro-prefetch="hover"
-            class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"
-          >
-            <div>
-              <span>{postDetailsLabels.nextPost}</span>
-              <div class="text-sm text-accent-strong">{nextPost.title}</div>
-            </div>
-            <IconChevronRight class="inline-block flex-none rtl:rotate-180" />
-          </a>
-        )
-      }
-    </div>
   </main>
+  <ReadingCodeCopy />
   <ArticleLightbox />
-  <Footer />
+  <Footer reading />
 </Layout>
 
 <script>
@@ -328,7 +287,6 @@ const readingSummary = isJournal ? undefined : summary;
     if (!(article instanceof HTMLElement)) return;
 
     const cleanupCallbacks: Array<() => void> = [];
-    window.scrollTo({ left: 0, top: 0, behavior: "instant" });
 
     /** Create a progress indicator
      *  at the top */
@@ -376,58 +334,8 @@ const readingSummary = isJournal ? undefined : summary;
       onScroll();
     }
 
-    /** 激活构建阶段生成的代码复制按钮 */
-    function setupCopyButtons() {
-      const main = document.getElementById("main-content");
-      if (!(main instanceof HTMLElement)) return;
-
-      const copyLabel = main.dataset.copyLabel;
-      const copiedLabel = main.dataset.copiedLabel;
-      if (!copyLabel || !copiedLabel) return;
-
-      const copyButtons = main.querySelectorAll<HTMLButtonElement>(
-        '[data-copy-button="true"]'
-      );
-
-      copyButtons.forEach(copyButton => {
-        const toolbar = copyButton.closest("[data-code-toolbar]");
-        const pre = toolbar?.querySelector("pre");
-        if (!(pre instanceof HTMLPreElement)) return;
-
-        copyButton.textContent = copyLabel;
-        copyButton.hidden = false;
-        let resetTimer: number | undefined;
-
-        const onCopy = async () => {
-          const code = pre.querySelector("code");
-          const text = code?.textContent || code?.innerText || "";
-
-          try {
-            await navigator.clipboard.writeText(text);
-            copyButton.textContent = copiedLabel;
-
-            if (resetTimer !== undefined) window.clearTimeout(resetTimer);
-            resetTimer = window.setTimeout(() => {
-              copyButton.textContent = copyLabel;
-              resetTimer = undefined;
-            }, 700);
-          } catch {
-            // console.error("Failed to copy code:", err);
-          }
-        };
-
-        copyButton.addEventListener("click", onCopy);
-        cleanupCallbacks.push(() => {
-          copyButton.removeEventListener("click", onCopy);
-          if (resetTimer !== undefined) window.clearTimeout(resetTimer);
-          copyButton.textContent = copyLabel;
-        });
-      });
-    }
-
     createProgressBar();
     updateScrollProgress();
-    setupCopyButtons();
     cleanupCallbacks.push(initJournalMoments());
 
     window.__postDetailsCleanup = () => {

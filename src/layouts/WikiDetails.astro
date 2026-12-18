@@ -9,6 +9,7 @@ import Footer from "@/components/Footer.astro";
 import BackToTopButton from "@/components/BackToTopButton.astro";
 import { estimateReadingMinutes } from "@/components/article/readingTime";
 import ReadingNavigation from "@/components/reading/ReadingNavigation.astro";
+import ReadingCodeCopy from "@/components/article/ReadingCodeCopy.astro";
 import { buildWikilinkGraph } from "@/utils/wikilinkGraph";
 import { getWikiDomain } from "@/utils/wikiCatalog";
 import {
@@ -63,10 +64,13 @@ const layoutProps = {
   <Header />
   <main
     id="main-content"
-    class="wiki-entry article-page reading-page page-shell mx-auto mt-3 w-full max-w-app px-4 pb-16 sm:mt-5"
+    class="wiki-entry article-page reading-page page-shell reading-shell pb-16"
     data-content-kind="wiki"
     data-pagefind-body
     data-pagefind-weight="5"
+    data-copy-label={t.post.copyCode}
+    data-copied-label={t.post.copiedCode}
+    data-copy-failed-label={t.post.copyCodeFailed}
   >
     <span class="sr-only" data-pagefind-meta="type">wiki</span>
 
@@ -132,7 +136,8 @@ const layoutProps = {
 
     <BackToTopButton />
   </main>
-  <Footer />
+  <ReadingCodeCopy />
+  <Footer reading />
 </Layout>
 
 <style>
@@ -143,14 +148,5 @@ const layoutProps = {
     color: var(--foreground-muted);
     font-size: 0.875rem;
     line-height: 1.75;
-  }
-
-  @media (max-width: 900px) {
-    .wiki-entry :global(.app-prose table) {
-      display: block;
-      max-width: 100%;
-      overflow-x: auto;
-      white-space: nowrap;
-    }
   }
 </style>

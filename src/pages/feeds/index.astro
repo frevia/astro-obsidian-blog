@@ -34,10 +34,7 @@ const hasTwikooEnv =
 
 <Layout title={`邻居 | ${SITE.title}`}>
   <Header />
-  <main
-    id="main-content"
-    class="page-main page-shell mx-auto mt-6 w-full max-w-app min-w-0 px-4 pb-8"
-  >
+  <main id="main-content" class="page-main page-shell reading-shell pb-8">
     <ArchiveHero description="每个博客的最新一篇，按发布时间排列。">
       邻居
       <div
@@ -134,7 +131,7 @@ const hasTwikooEnv =
       )
     }
   </main>
-  <Footer />
+  <Footer reading />
 </Layout>
 
 <!-- 客户端数据容器 -->

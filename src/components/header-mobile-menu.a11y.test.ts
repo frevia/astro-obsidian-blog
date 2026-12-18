@@ -27,10 +27,9 @@ describe("Header mobile menu accessibility behaviors", () => {
     );
   });
 
-  it("supports Escape close and focus restore", () => {
+  it("restores focus when closing the mobile menu", () => {
     const source = readFileSync(headerPath, "utf-8");
 
-    expect(source).toContain('if (event.key === "Escape"');
     expect(source).toContain("lastFocusedElement?.focus()");
   });
 

@@ -9,12 +9,18 @@ const t = useTranslations(SITE.lang);
 
 export interface Props {
   noMarginTop?: boolean;
+  reading?: boolean;
 }
 
-const { noMarginTop = false } = Astro.props;
+const { noMarginTop = false, reading = false } = Astro.props;
 ---
 
-<footer class:list={["publication-shell", { "mt-auto": !noMarginTop }]}>
+<footer
+  class:list={[
+    reading ? "reading-shell" : "publication-shell",
+    { "mt-auto": !noMarginTop },
+  ]}
+>
   <hr class="border-border" aria-hidden="true" />
   <div
     class="flex flex-col items-center justify-between gap-1 py-5 text-foreground/78 sm:flex-row-reverse sm:gap-4"

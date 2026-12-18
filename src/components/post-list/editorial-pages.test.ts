@@ -76,12 +76,14 @@ describe("editorial home and post list contracts", () => {
     expect(blogIndex).not.toMatch(/client:(?:load|idle|visible|media|only)/);
   });
 
-  it("lists all posts in publication order with section labels and optional covers", () => {
+  it("groups all posts by publication year with section labels and optional covers", () => {
     const index = source("layouts/BlogIndex.astro");
     const feed = index
       .split("!section && !tag ? (")[1]
       .split('section === "books"')[0];
-    expect(feed).toContain("page.data.map(post");
+    expect(feed).toContain("years.map(year");
+    expect(feed).toContain("postsByYear[year].map(post");
+    expect(index).toContain("writing-mode: vertical-rl");
     expect(feed).toContain('variant="feed"');
     expect(feed).toContain("blogSections[getBlogSection(post)]");
     expect(feed).not.toContain("EditorialYear");

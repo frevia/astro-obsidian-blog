@@ -1,0 +1,46 @@
+<script>
+  const buttonSelector = "[data-copy-button]";
+  const feedbackTimers = new WeakMap<HTMLButtonElement, number>();
+
+  function showCopyButtons() {
+    const article = document.querySelector<HTMLElement>("#main-content");
+    const label = article?.dataset.copyLabel;
+    if (!article || !label) return;
+
+    for (const button of article.querySelectorAll<HTMLButtonElement>(
+      buttonSelector
+    )) {
+      button.textContent = label;
+      button.hidden = false;
+    }
+  }
+
+  document.addEventListener("click", async event => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLButtonElement>(buttonSelector);
+    const labels = button?.closest<HTMLElement>("[data-copy-label]")?.dataset;
+    const code = button
+      ?.closest("[data-code-toolbar]")
+      ?.querySelector("pre code");
+    if (!button || !labels?.copyLabel || !code) return;
+
+    try {
+      await navigator.clipboard.writeText(code.textContent ?? "");
+      button.textContent = labels.copiedLabel ?? labels.copyLabel;
+    } catch {
+      button.textContent = labels.copyFailedLabel ?? labels.copyLabel;
+    }
+
+    window.clearTimeout(feedbackTimers.get(button));
+    feedbackTimers.set(
+      button,
+      window.setTimeout(() => {
+        button.textContent = labels.copyLabel ?? "";
+        feedbackTimers.delete(button);
+      }, 1200)
+    );
+  });
+
+  document.addEventListener("astro:page-load", showCopyButtons);
+  showCopyButtons();
+</script>

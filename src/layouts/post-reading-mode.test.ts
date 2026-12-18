@@ -20,7 +20,7 @@ describe("post reading mode", () => {
     );
     expect(content).toContain('import "@/styles/article-reading.css"');
     expect(content).toContain("getArticleAccentStyle");
-    expect(content).toContain('"article-page page-shell mx-auto');
+    expect(content).toContain('"article-page page-shell reading-shell');
     expect(content).toContain("<ArticleHero");
     expect(content).toMatch(/<ArticleHero\s[^>]*\bframed\s/);
     expect(content).toContain("<ReadingNavigation");
@@ -57,8 +57,15 @@ describe("post reading mode", () => {
     const navigation = navigationSource();
 
     expect(navigation).toContain("[data-toc-link]");
-    expect(content).toContain("main.querySelectorAll<HTMLButtonElement>(");
+    expect(content).toContain("<ReadingCodeCopy />");
+    const copy = readFileSync(
+      "src/components/article/ReadingCodeCopy.astro",
+      "utf-8"
+    );
+    expect(copy).toContain("navigator.clipboard.writeText");
+    expect(copy).toContain('"astro:page-load"');
     expect(content).toContain("window.__postDetailsCleanup?.()");
+    expect(content).not.toContain("window.scrollTo");
   });
 
   it("lets the article body use the page container's available width", () => {
@@ -67,7 +74,6 @@ describe("post reading mode", () => {
     expect(styles).toMatch(
       /@media \(min-width: 1024px\)[\s\S]*?\.article-reading-body\s*\{[\s\S]*?width:\s*100%;[\s\S]*?max-width:\s*none;/
     );
-    expect(source()).toMatch(/"article-page page-shell [^"\n]*\bmax-w-app\b/);
     expect(styles).toContain("line-height: 1.9");
     expect(styles).not.toContain(legacyRailClass);
   });

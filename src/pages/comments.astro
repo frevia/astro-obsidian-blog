@@ -35,10 +35,7 @@ for (const entry of await getCollection("diary")) {
 
 <Layout title={`最近留言 | ${SITE.title}`}>
   <Header />
-  <main
-    id="main-content"
-    class="page-main page-shell mx-auto mt-6 w-full max-w-app min-w-0 px-4 pb-8"
-  >
+  <main id="main-content" class="page-main page-shell reading-shell pb-8">
     {
       SITE.comments.enabled ? (
         <RecentComments client:load {catalog} siteUrl={SITE.website} />
@@ -47,5 +44,5 @@ for (const entry of await getCollection("diary")) {
       )
     }
   </main>
-  <Footer />
+  <Footer reading />
 </Layout>

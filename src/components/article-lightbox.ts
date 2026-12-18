@@ -289,7 +289,11 @@ export function initArticleLightbox(
         trigger.closest("figure")?.querySelectorAll("a[data-photo-source]") ??
         [];
       sources.replaceChildren(
-        ...Array.from(links, link => link.cloneNode(true))
+        ...Array.from(links, link => {
+          const source = link.cloneNode(true) as HTMLAnchorElement;
+          source.hidden = false;
+          return source;
+        })
       );
       sources.hidden = links.length === 0;
     }

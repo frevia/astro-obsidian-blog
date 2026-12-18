@@ -7,6 +7,7 @@ import FootprintPhotoPanel from "./footprint/FootprintPhotoPanel";
 import { groupNearbyPlaces } from "./footprint/photoClusters";
 import { manageMapStyle } from "./footprint/mapStyleLifecycle";
 import { loadAMap, type AMapInstance, type AMapMarker } from "./footprint/amap";
+import { bindMapWheelZoom } from "./footprint/mapWheelZoom";
 import {
   compareEventPeriods,
   getEventPeriod,
@@ -91,15 +92,6 @@ function formatDate(value?: string, timezone?: string): string {
   return formatEventPeriod({ start: publicationDay(date, timezone) });
 }
 
-// Normalize pixel, line and page wheel deltas; trackpad pinch uses ctrlKey.
-export function wheelZoomDelta(
-  event: Pick<WheelEvent, "deltaY" | "deltaMode" | "ctrlKey">
-): number {
-  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
-  const delta = -event.deltaY * unit * (event.ctrlKey ? 0.025 : 0.005);
-  return Number.isFinite(delta) ? Math.max(-1, Math.min(1, delta)) : 0;
-}
-
 function createMarkerButton(
   name: string,
   thumbnail?: FootprintRecord["thumbnail"],
@@ -159,13 +151,16 @@ const FootprintMap: React.FC<FootprintMapProps> = ({
   const focusPhotoCloseRef = useRef(false);
   const selectionRef = useRef<PlaceItem | null>(null);
   const selectedButtonRef = useRef<HTMLButtonElement | null>(null);
+  const directoryButtonRef = useRef<HTMLButtonElement | null>(null);
   const closeSelection = useCallback(() => {
     selectionRef.current = null;
     setSelection(null);
     const button = selectedButtonRef.current;
     button?.querySelector("span")?.classList.remove("is-selected");
     button?.setAttribute("aria-expanded", "false");
-    if (button?.isConnected) button.focus({ preventScroll: true });
+    const trigger = directoryButtonRef.current ?? button;
+    directoryButtonRef.current = null;
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
   }, []);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
@@ -197,6 +192,33 @@ const FootprintMap: React.FC<FootprintMapProps> = ({
     undefined
   );
 
+  function selectFromDirectory(
+    place: PlaceItem,
+    trigger: HTMLButtonElement,
+    keyboard: boolean
+  ) {
+    directoryButtonRef.current = trigger;
+    if (selectionRef.current?.key === place.key) {
+      closeSelection();
+      return;
+    }
+    selectedButtonRef.current
+      ?.querySelector("span")
+      ?.classList.remove("is-selected");
+    selectedButtonRef.current?.setAttribute("aria-expanded", "false");
+    selectedButtonRef.current = null;
+    focusPhotoCloseRef.current = keyboard;
+    selectionRef.current = place;
+    setSelection(place);
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+
+    map.setZoomAndCenter(14, [place.lng, place.lat]);
+    if (!window.matchMedia("(max-width: 767px)").matches) {
+      map.panBy(-(mapElementRef.current?.clientWidth ?? 0) * 0.2, 0);
+    }
+  }
+
   const clearSelection = useCallback(() => {
     closeSelection();
     mapRef.current?.setFitView(markersRef.current, true, [48, 48, 48, 48], 12);
@@ -210,32 +232,14 @@ const FootprintMap: React.FC<FootprintMapProps> = ({
     let styleLifecycle: ReturnType<typeof manageMapStyle> | undefined;
     let themeObserver: MutationObserver | undefined;
     let readyTimer: ReturnType<typeof setTimeout> | undefined;
-    let wheelFrame: number | undefined;
-    let wheelDelta = 0;
-    const onWheel = (event: WheelEvent) => {
-      if (!map || cancelled) return;
-      const delta = wheelZoomDelta(event);
-      if (!delta) return;
-      event.preventDefault();
-      // Only handle this map's standard wheel event, once, before SDK listeners.
-      event.stopImmediatePropagation();
-      wheelDelta = Math.max(-1, Math.min(1, wheelDelta + delta));
-      if (wheelFrame !== undefined) return;
-      wheelFrame = requestAnimationFrame(() => {
-        wheelFrame = undefined;
-        if (!cancelled && map) {
-          const zoom = Math.max(2, Math.min(20, map.getZoom() + wheelDelta));
-          map.setZoom(zoom, true);
-        }
-        wheelDelta = 0;
-      });
-    };
-    element.addEventListener("wheel", onWheel, {
-      passive: false,
-      capture: true,
-    });
+    const removeWheelZoom = bindMapWheelZoom(element, () => map);
     setMapReady(false);
     setMapError(null);
+    const linkedPlace = findLinkedPlace(placeItems, window.location.search);
+    if (linkedPlace) {
+      selectionRef.current = linkedPlace;
+      setSelection(linkedPlace);
+    }
 
     void loadAMap()
       .then(AMap => {
@@ -256,7 +260,7 @@ const FootprintMap: React.FC<FootprintMapProps> = ({
         styleLifecycle.update(currentMapStyle());
         readyTimer = setTimeout(() => {
           if (!cancelled)
-            setMapError("地图暂时无法加载，请稍后刷新；下方仍可查看足迹文章。");
+            setMapError("地图暂时无法加载，仍可从地点列表查看照片和文章。");
         }, 20000);
         map.on("complete", () => {
           if (cancelled) return;
@@ -312,6 +316,7 @@ const FootprintMap: React.FC<FootprintMapProps> = ({
             });
             button.addEventListener("click", event => {
               event.stopPropagation();
+              directoryButtonRef.current = null;
               focusPhotoCloseRef.current = event.detail === 0;
               selectionRef.current = null;
               setSelection(null);
@@ -359,11 +364,9 @@ const FootprintMap: React.FC<FootprintMapProps> = ({
         map.on("complete", renderMarkers);
         if (markersRef.current.length)
           map.setFitView(markersRef.current, true, [64, 64, 64, 64], 12);
-        const linkedPlace = findLinkedPlace(placeItems, window.location.search);
-        if (linkedPlace) {
-          selectionRef.current = linkedPlace;
-          setSelection(linkedPlace);
-          map.setZoomAndCenter(14, [linkedPlace.lng, linkedPlace.lat]);
+        const activePlace = selectionRef.current;
+        if (activePlace) {
+          map.setZoomAndCenter(14, [activePlace.lng, activePlace.lat]);
           if (!window.matchMedia("(max-width: 767px)").matches)
             map.panBy(-element.clientWidth * 0.2, 0);
         }
@@ -379,13 +382,12 @@ const FootprintMap: React.FC<FootprintMapProps> = ({
       })
       .catch(() => {
         if (!cancelled)
-          setMapError("地图暂时无法加载，但仍可从下方文章链接查看足迹。");
+          setMapError("地图暂时无法加载，仍可从地点列表查看照片和文章。");
       });
 
     return () => {
       cancelled = true;
-      element.removeEventListener("wheel", onWheel, true);
-      if (wheelFrame !== undefined) cancelAnimationFrame(wheelFrame);
+      removeWheelZoom();
       clearTimeout(readyTimer);
       themeObserver?.disconnect();
       selectedButtonRef.current = null;
@@ -424,94 +426,128 @@ const FootprintMap: React.FC<FootprintMapProps> = ({
           足迹地图
         </h2>
 
-        <div
-          className={`footprint-map-body ${selection ? "has-photo-panel" : ""}`}
-        >
-          <div className="footprint-map-frame">
+        {hasPlaces && (
+          <div className="footprint-map-grid">
             <div
-              ref={mapElementRef}
-              className="footprint-amap"
-              role="region"
-              aria-label="交互式足迹地图"
-              aria-describedby="footprint-map-help"
-            />
-            <div
-              className="footprint-map-toolbar"
-              role="group"
-              aria-label="地图操作"
+              className={`footprint-map-body ${selection ? "has-photo-panel" : ""}`}
             >
-              <button
-                type="button"
-                aria-label="放大地图"
-                title="放大地图"
-                disabled={!mapReady}
-                onClick={() => mapRef.current?.zoomIn()}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                aria-label="缩小地图"
-                title="缩小地图"
-                disabled={!mapReady}
-                onClick={() => mapRef.current?.zoomOut()}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12h14" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                aria-label="适配全部地点"
-                title="适配全部地点"
-                disabled={!hasPlaces || !mapReady}
-                onClick={clearSelection}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
-                </svg>
-              </button>
+              <div className="footprint-map-frame">
+                <div
+                  ref={mapElementRef}
+                  className="footprint-amap"
+                  role="region"
+                  aria-label="交互式足迹地图"
+                  aria-describedby="footprint-map-help"
+                />
+                <div
+                  className="footprint-map-toolbar"
+                  role="group"
+                  aria-label="地图操作"
+                >
+                  <button
+                    type="button"
+                    aria-label="放大地图"
+                    title="放大地图"
+                    disabled={!mapReady}
+                    onClick={() => mapRef.current?.zoomIn()}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="缩小地图"
+                    title="缩小地图"
+                    disabled={!mapReady}
+                    onClick={() => mapRef.current?.zoomOut()}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 12h14" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="适配全部地点"
+                    title="适配全部地点"
+                    disabled={!hasPlaces || !mapReady}
+                    onClick={clearSelection}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+                    </svg>
+                  </button>
+                </div>
+                {!mapReady && !mapError ? (
+                  <div
+                    className="footprint-map-loading app-loading-state"
+                    role="status"
+                  >
+                    正在准备地图图层…
+                  </div>
+                ) : null}
+                {mapError ? (
+                  <div className="footprint-map-error" role="status">
+                    {mapError}
+                  </div>
+                ) : null}
+              </div>
+              {selection && (
+                <FootprintPhotoPanel
+                  focusClose={focusPhotoCloseRef.current}
+                  key={selection.key}
+                  name={selection.name}
+                  posts={selection.posts}
+                  photos={photos}
+                  onClose={closeSelection}
+                />
+              )}
             </div>
-            {!mapReady && !mapError ? (
-              <div
-                className="footprint-map-loading app-loading-state"
-                role="status"
-              >
-                正在准备地图图层…
-              </div>
-            ) : null}
-            {mapError ? (
-              <div className="footprint-map-error" role="status">
-                {mapError}
-              </div>
-            ) : null}
+            <aside
+              className="footprint-place-rail"
+              aria-labelledby="footprint-places-title"
+            >
+              <h3 id="footprint-places-title">地点</h3>
+              <ul className="footprint-place-list">
+                {placeItems.map(item => {
+                  const latest = item.posts[0];
+                  const period = latest && getEventPeriod(latest);
+                  return (
+                    <li key={item.key}>
+                      <button
+                        type="button"
+                        className="footprint-place-button"
+                        aria-expanded={selection?.key === item.key}
+                        onClick={event =>
+                          selectFromDirectory(
+                            item,
+                            event.currentTarget,
+                            event.detail === 0
+                          )
+                        }
+                      >
+                        <span>{item.name}</span>
+                        {latest && (
+                          <span className="footprint-place-date">
+                            {period
+                              ? formatEventPeriod(period)
+                              : "发布 " +
+                                formatDate(latest.date, latest.timezone)}
+                          </span>
+                        )}
+                      </button>
+                      {latest && (
+                        <a href={latest.url} data-astro-prefetch="tap">
+                          {latest.title}
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </aside>
           </div>
-          {selection && (
-            <FootprintPhotoPanel
-              focusClose={focusPhotoCloseRef.current}
-              key={selection.key}
-              name={selection.name}
-              posts={selection.posts}
-              photos={photos}
-              onClose={closeSelection}
-            />
-          )}
-          {mapError ? (
-            <ul className="footprint-fallback-links" aria-label="足迹文章">
-              {Array.from(
-                new Map(records.map(post => [post.url, post])).values()
-              ).map(post => (
-                <li key={post.url}>
-                  <a href={post.url} data-astro-prefetch="tap">
-                    {post.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
+        )}
       </section>
       <footer className="footprint-overview">
         <dl className="footprint-stats">
